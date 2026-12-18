@@ -350,8 +350,8 @@ def cmd_build_wheels(lock: dict) -> None:
                     ["file", str(extracted)], check=True, capture_output=True, text=True
                 ).stdout
                 print("  ", m, "->", info.strip())
-                if "Mach-O 64-bit arm64" not in info:
-                    raise SystemExit(f"{name}: {m} is not Mach-O arm64: {info}")
+                if "Mach-O" not in info or "arm64" not in info:
+                    raise SystemExit(f"{name}: {m} is not an arm64 Mach-O binary: {info}")
         print(f"{name}: OK ({len(so_files)} extension(s))")
 
 
