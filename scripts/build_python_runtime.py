@@ -508,8 +508,11 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
 
     # 6) strip local symbols (-x keeps exported symbols) from every Mach-O
     # binary in Frameworks to shrink the link-edit/symbol table payload.
+    STRIP_SKIP = {"Flutter.framework", "App.framework"}
     stripped = 0
     for fw in sorted((app / "Frameworks").glob("*.framework")):
+        if fw.name in STRIP_SKIP:
+            continue
         main_bin = fw / fw.name[: -len(".framework")]
         if not main_bin.is_file():
             for cand in fw.iterdir():
