@@ -475,7 +475,7 @@ def cmd_verify(lock: dict, app_arg: str) -> None:
         py_lib / "site-packages" / "requests" / "__init__.py",
         py_lib / "site-packages" / "lxml" / "__init__.py",
         py_lib / "site-packages" / "Crypto" / "__init__.py",
-        py_lib / "site-packages" / "pyquery.py",
+        py_lib / "site-packages" / "pyquery" / "__init__.py",
         py_lib / "site-packages" / "bs4" / "__init__.py",
         py_lib / "site-packages" / "jsonpath.py",
         py_lib / "site-packages" / "json5" / "__init__.py",
