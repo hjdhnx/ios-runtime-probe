@@ -438,6 +438,48 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
         shutil.rmtree(site_packages)
     site_packages.mkdir()
 
+    # 2b) prune stdlib/third-party development & test payloads. These are never
+    # imported by runtime code and account for >10MB of the IPA:
+    #   - stdlib test suite, IDLE, bundled pip wheel (ensurepip), Tk, 2to3,
+    #     pydoc topic data, turtle demo
+    #   - pycryptodome self-tests, lxml Cython sources/headers
+    #   - CPython test-only extension modules (also checked in verify)
+    PRUNE_STDLIB = [
+        "test", "idlelib", "ensurepip", "tkinter", "lib2to3",
+        "pydoc_data", "turtledemo",
+    ]
+    for name in PRUNE_STDLIB:
+        d = py_lib / name
+        if d.exists():
+            shutil.rmtree(d)
+            print(f"pruned stdlib/{name}")
+    crypto_selftest = site_packages / "Crypto" / "SelfTest"
+    if crypto_selftest.exists():
+        shutil.rmtree(crypto_selftest)
+        print("pruned site-packages/Crypto/SelfTest")
+    lxml_includes = site_packages / "lxml" / "includes"
+    if lxml_includes.exists():
+        shutil.rmtree(lxml_includes)
+        print("pruned site-packages/lxml/includes")
+    for pattern in ("*.pyx", "*.pxi", "*.pxd"):
+        for f in (site_packages / "lxml").rglob(pattern):
+            f.unlink()
+    for pattern in ("*.h", "*.c"):
+        for f in (site_packages / "lxml").rglob(pattern):
+            f.unlink()
+    TEST_EXTENSIONS = {
+        "_testbuffer", "_testcapi", "_testclinic", "_testimportmultiple",
+        "_testinternalcapi", "_testmultiphase", "_testsinglephase",
+        "_xxinterpchannels", "_xxsubinterpreters", "_xxtestfuzz",
+        "xxlimited", "xxlimited_35", "xxsubtype", "_ctypes_test",
+    }
+    dynload = py_lib / "lib-dynload"
+    if dynload.exists():
+        for f in list(dynload.iterdir()):
+            if f.name.split(".", 1)[0] in TEST_EXTENSIONS:
+                f.unlink()
+                print(f"pruned lib-dynload/{f.name}")
+
     # 3) pure-Python wheels from the lock file (verify sha256; jsonpath via verifier)
     for w in lock.get("wheel", []):
         whl = (ROOT / w["local"]) if w.get("local") else (CACHE / w["filename"])
@@ -463,6 +505,25 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
     n_stdlib = process_so_tree(app, py_lib / "lib-dynload")
     n_site = process_so_tree(app, site_packages)
     print(f"converted .so extensions: stdlib={n_stdlib}, site-packages={n_site}")
+
+    # 6) strip local symbols (-x keeps exported symbols) from every Mach-O
+    # binary in Frameworks to shrink the link-edit/symbol table payload.
+    stripped = 0
+    for fw in sorted((app / "Frameworks").glob("*.framework")):
+        main_bin = fw / fw.name[: -len(".framework")]
+        if not main_bin.is_file():
+            for cand in fw.iterdir():
+                if cand.is_file() and cand.suffix not in (".plist", ".dat", ".pem", ".png", ".ttf"):
+                    main_bin = cand
+                    break
+        if not main_bin.is_file():
+            continue
+        head = main_bin.read_bytes()[:4]
+        if head != b"\xcf\xfa\xed\xfe":  # 0xfeedfacf little-endian (MH_MAGIC_64)
+            continue
+        subprocess.run(["strip", "-x", str(main_bin)], check=True)
+        stripped += 1
+    print(f"stripped -x on {stripped} framework binaries")
     print(f"assembled Python runtime into {app}")
 
 

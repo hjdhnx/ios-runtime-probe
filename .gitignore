@@ -15,3 +15,6 @@ ios/Python.xcframework/
 ios/NodeMobile.xcframework/
 dist/
 __pycache__/ and *.pyc
+
+# Obfuscation symbol maps (local only, never ship)
+build/symbols/

@@ -20,7 +20,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/Payload"
 cp -R "$APP" "$WORK/Payload/Runner.app"
-(cd "$WORK" && zip -qry "$OUT" Payload)
+(cd "$WORK" && zip -qry -9 "$OUT" Payload)
 echo "IPA: $OUT ($(stat -f%z "$OUT" 2>/dev/null || stat -c%s "$OUT") bytes)"
 shasum -a 256 "$OUT" | tee "$ROOT/build/reports/ipa.sha256"
 

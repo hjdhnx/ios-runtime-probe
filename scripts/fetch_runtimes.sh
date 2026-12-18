@@ -11,9 +11,9 @@ PY_URL="https://github.com/beeware/Python-Apple-support/releases/download/3.12-b
 PY_SHA="60eea051ebccdca4fd87121ac61e901fcb1fdfca4220b74f8b743e57afe82d8c"
 PY_TAR="$CACHE/Python-3.12-iOS-support.b14.tar.gz"
 
-NODE_URL="https://github.com/fogtape/nodejs-mobile/releases/download/v24.22.1-0/nodejs-mobile-ios-24.22.1-0.zip"
-NODE_SHA="3fa1b8fb0720768b01c2e0dae3a17e788476e8c1613a1d9a54e206793b45326e"
-NODE_ZIP="$CACHE/nodejs-mobile-ios-24.22.1-0.zip"
+NODE_URL="https://github.com/fogtape/nodejs-mobile/releases/download/v24.22.1-0/nodejs-mobile-ios-lite-24.22.1-0.zip"
+NODE_SHA="d973f3c6b836834d3a6dbd6b0462aaebf7bb7e914661f38ff937bf1f84fc35ad"
+NODE_ZIP="$CACHE/nodejs-mobile-ios-lite-24.22.1-0.zip"
 
 fetch() {
   local url="$1" out="$2" sha="$3"
@@ -48,7 +48,7 @@ ls "$ROOT/ios/Python.xcframework" "$ROOT/ios/NodeMobile.xcframework"
 cat > "$ROOT/build/reports/frameworks.txt" 2>/dev/null || { mkdir -p "$ROOT/build/reports"; cat > "$ROOT/build/reports/frameworks.txt"; }
 {
   echo "Python support: beeware/Python-Apple-support 3.12-b14 (sha256 $PY_SHA)"
-  echo "NodeMobile: fogtape/nodejs-mobile v24.22.1-0 (sha256 $NODE_SHA)"
+  echo "NodeMobile: fogtape/nodejs-mobile v24.22.1-0 LITE (sha256 $NODE_SHA)"
   echo
   echo "Python.xcframework slices:"
   for f in "$ROOT/ios/Python.xcframework"/ios-*/Python.framework/Python; do
