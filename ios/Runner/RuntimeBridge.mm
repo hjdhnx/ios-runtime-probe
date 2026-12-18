@@ -246,13 +246,14 @@ static BOOL RBInitPython(NSString **errorOut) {
     if (script == nil) {
       return @{@"ok": @NO, @"output": @"probe.py not found in app bundle"};
     }
+    NSError *readError = nil;
     NSString *code = [NSString stringWithContentsOfFile:script
                                               encoding:NSUTF8StringEncoding
-                                                 error:&error];
+                                                 error:&readError];
     if (code == nil) {
       return @{
         @"ok": @NO,
-        @"output": [NSString stringWithFormat:@"cannot read probe.py: %@", error ?: @"unknown"],
+        @"output": [NSString stringWithFormat:@"cannot read probe.py: %@", readError ?: @"unknown"],
       };
     }
 
