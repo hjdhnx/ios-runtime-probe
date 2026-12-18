@@ -1,0 +1,112 @@
+name: Build iOS unsigned IPA
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show build environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcodebuild -showsdks
+          uname -m
+
+      - name: Setup Flutter 3.47.2
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.2"
+          channel: stable
+          cache: true
+
+      - name: Flutter doctor
+        run: flutter doctor -v
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Flutter analyze
+        run: flutter analyze --no-pub
+
+      - name: Fetch pinned iOS runtimes (Node 24 + CPython 3.12)
+        run: bash scripts/fetch_runtimes.sh
+
+      - name: Build libiconv / libxml2 / libxslt (arm64 iphoneos)
+        run: bash scripts/ios_libs_build.sh
+
+      - name: Download and verify Python deps
+        run: python3 scripts/build_python_runtime.py prepare
+
+      - name: Create iOS cross venv
+        run: python3 scripts/build_python_runtime.py venv
+
+      - name: Build native wheels (MarkupSafe, lxml, pycryptodome)
+        run: python3 scripts/build_python_runtime.py build-wheels
+
+      - name: Build iOS app (unsigned)
+        run: flutter build ios --release --no-codesign --no-pub
+
+      - name: Assemble Python runtime into Runner.app
+        run: python3 scripts/build_python_runtime.py assemble build/ios/iphoneos/Runner.app
+
+      - name: Verify assembled Runner.app
+        run: python3 scripts/build_python_runtime.py verify build/ios/iphoneos/Runner.app
+
+      - name: Package unsigned IPA
+        run: bash scripts/package_ipa.sh build/ios/iphoneos/Runner.app
+
+      - name: Build evidence (versions, hashes, architecture)
+        run: |
+          mkdir -p build/reports
+          {
+            echo "## Toolchain"
+            sw_vers
+            xcodebuild -version
+            flutter --version
+            echo
+            echo "## Frameworks"
+            cat build/reports/frameworks.txt 2>/dev/null || true
+            echo
+            echo "## Architecture checks"
+            cat build/reports/arch-checks.txt 2>/dev/null || true
+            echo
+            echo "## SHA256"
+            cat build/reports/ipa.sha256 2>/dev/null || true
+            shasum -a 256 ios/Python.xcframework/*/Python.framework/Python ios/NodeMobile.xcframework/*/NodeMobile.framework/NodeMobile 2>/dev/null || true
+          } > build/reports/build-evidence.txt
+          cat build/reports/build-evidence.txt
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-runtime-probe-unsigned-ipa
+          path: |
+            dist/*.ipa
+            dist/*.ipa.sha256
+            build/reports/*.txt
+          retention-days: 14
+
+      - name: Publish GitHub Release (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          IPA="$(ls dist/*.ipa | head -1)"
+          gh release create "$TAG" \
+            --title "iOS Runtime Probe $TAG (unsigned IPA)" \
+            --notes "Unsigned iOS probe app: embedded Node.js 24 (nodejs-mobile) + CPython 3.12 (Python-Apple-support) with pinned Python deps. Self-sign and install on device to run the probes." \
+            "$IPA" "build/reports/build-evidence.txt" "build/reports/arch-checks.txt" "build/reports/frameworks.txt" || \
+          gh release upload "$TAG" "$IPA" "build/reports/build-evidence.txt" "build/reports/arch-checks.txt" "build/reports/frameworks.txt" --clobber
