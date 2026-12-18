@@ -379,8 +379,11 @@ def install_framework(app: Path, full_ext: Path, base: Path) -> None:
     """
     frameworks = app / "Frameworks"
     rel_ext = full_ext.relative_to(app).as_posix()
-    rel_to_base = full_ext.relative_to(base).with_suffix("").as_posix()
-    module_name = rel_to_base.replace("/", ".")
+    # Leaf name up to the first dot: `_raw_aes` from `_raw_aes.abi3.so` or
+    # `_struct` from `_struct.cpython-312-iphoneos.so`.
+    leaf = full_ext.name.split(".", 1)[0]
+    dir_dotted = full_ext.parent.relative_to(base).as_posix().replace("/", ".")
+    module_name = f"{dir_dotted}.{leaf}" if dir_dotted and dir_dotted != "." else leaf
     fw_name = f"{module_name}.framework"
     fw_dir = frameworks / fw_name
     fw_bin = fw_dir / module_name
