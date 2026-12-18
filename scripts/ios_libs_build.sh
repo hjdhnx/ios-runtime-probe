@@ -46,7 +46,7 @@ fetch_tgz "https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.19.tar.gz" "$LIBICONV
   "88dd96a8c0464eca144fc791ae60cd31cd8ee78321e67397e25fc095c4a19aa6"
 fetch_tgz "https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.6.tar.xz" "$LIBXML2_TGZ" \
   "7ce458a0affeb83f0b55f1f4f9e0e55735dbfc1a9de124ee86fb4a66b597203a"
-fetch_tgz "https://download.gnome.org/sources/libxslt/1.1.43/libxslt-1.1.43.tar.xz" "$LIBXSLT_TGZ" \
+fetch_tgz "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.43.tar.xz" "$LIBXSLT_TGZ" \
   "5a3d6b383ca5afc235b171118e90f5ff6aa27e9fea3303065231a6d403f0183a"
 
 rm -rf "$SRC_DIR"/*
@@ -64,7 +64,6 @@ cd "$SRC_DIR/libiconv-1.19"
   --disable-shared --enable-static \
   --disable-dependency-tracking \
   --disable-nls \
-  --disable-tools \
   CC="$CC" CXX="$CXX" AR="$AR" RANLIB="$RANLIB" \
   CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS"
 make -j"$JOBS"

@@ -17,12 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Setup Python 3.12 (build host)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Show build environment
         run: |
           sw_vers
           xcodebuild -version
           xcodebuild -showsdks
           uname -m
+          python --version
 
       - name: Setup Flutter 3.47.2
         uses: subosito/flutter-action@v2
