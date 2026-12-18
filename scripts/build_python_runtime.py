@@ -144,13 +144,14 @@ def cmd_venv(lock: dict) -> None:
         cwd=str(VENV),
     )
     out = subprocess.run(
-        [str(py), "-c", "import sysconfig, platform; print(sysconfig.get_platform(), sys.platform)"],
-        check=True,
+        [str(py), "-c", "import sysconfig, platform, sys; print('PLATFORM:', sysconfig.get_platform(), sys.platform, sys.implementation._multiarch)"],
         capture_output=True,
         text=True,
     )
-    print("cross venv:", out.stdout.strip())
-    if "ios" not in out.stdout:
+    print("cross venv check rc=", out.returncode)
+    print("stdout:", out.stdout.strip())
+    print("stderr:", out.stderr.strip())
+    if out.returncode != 0 or "ios" not in out.stdout:
         raise SystemExit("cross venv does not report iOS platform")
 
 
