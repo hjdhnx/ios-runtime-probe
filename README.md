@@ -3,7 +3,9 @@
 Minimal Flutter iOS probe app that proves two embedded runtimes work on a real
 iPhone:
 
-- **Node.js 24** (`fogtape/nodejs-mobile` `v24.22.1-0`, full flavor, iOS arm64).
+- **Node.js 24** (`fogtape/nodejs-mobile` `v24.22.1-0`, **lite flavor**, iOS arm64).
+  Lite omits Inspector, SQLite/Web Storage, TypeScript type-stripping and SEA
+  (not used by this probe or by DsPlayer's Node services).
 - **CPython 3.12** (`beeware/Python-Apple-support` `3.12-b14`, arm64 device +
   simulator slices) with these pinned third-party packages importable and
   functional: `requests`, `lxml`, `pycryptodome`, `pyquery`,
@@ -35,8 +37,12 @@ required. `.github/workflows/build-ios.yml`:
    installed packages into `Runner.app/python/lib/python3.12`, converts every
    extension `.so` into `Frameworks/<module>.framework` + `.fwork` marker as
    required by iOS, and checks the result.
+   Assemble also prunes Python development payloads (`test`, `idlelib`,
+   `ensurepip`, `tkinter`, `lib2to3`, `pydoc_data`, `turtledemo`,
+   `Crypto/SelfTest`, lxml sources/headers, CPython test extensions) and runs
+   `strip -x` on every embedded framework binary to trim local symbols.
 7. `scripts/package_ipa.sh` zips `Payload/Runner.app` into
-   `dist/IosRuntimeProbe-1.0.0-unsigned.ipa`.
+   `dist/IosRuntimeProbe-1.0.1-unsigned.ipa`.
 
 Pushing a `v*` tag also creates a GitHub Release with the unsigned IPA and
 the build evidence reports (`build-evidence.txt`, `arch-checks.txt`,
@@ -47,7 +53,7 @@ the build evidence reports (`build-evidence.txt`, `arch-checks.txt`,
 On a successful run, the workflow uploads an artifact
 `ios-runtime-probe-unsigned-ipa` and (on tag builds) a Release containing:
 
-- `IosRuntimeProbe-1.0.0-unsigned.ipa` — **unsigned**; self-sign it (e.g.
+- `IosRuntimeProbe-1.0.1-unsigned.ipa` — **unsigned**; self-sign it (e.g.
   Sideloadly) to install on an iPhone.
 - `build-evidence.txt` — toolchain versions, framework architecture info,
   SHA256 hashes.
