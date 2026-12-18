@@ -61,6 +61,12 @@ On a successful run, the workflow uploads an artifact
   binaries are iOS arm64.
 - `frameworks.txt` — slice/minimum-OS info for the two XCFrameworks.
 
+## 文档
+
+- [docs/PROJECT-HISTORY.md](docs/PROJECT-HISTORY.md) — 需求、关键决策、CI 演进时间线、踩坑清单、版本记录
+- [docs/IOS-RUNTIME-INTEGRATION.md](docs/IOS-RUNTIME-INTEGRATION.md) — 构建管线原理（XCFramework、`.fwork`、交叉 venv、静态库、体积优化）
+- [docs/ADD-NEW-RUNTIME.md](docs/ADD-NEW-RUNTIME.md) — 新增 PHP 等原生运行时的适配清单
+
 ## Pinned versions
 
 See `app/runtime-lock/python-requirements.lock` and
