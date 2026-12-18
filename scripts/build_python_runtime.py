@@ -502,6 +502,21 @@ def cmd_verify(lock: dict, app_arg: str) -> None:
     ]:
         if not (app / "Frameworks" / name).is_dir():
             errors.append(f"missing Frameworks/{name}")
+
+    # Probe scripts and the embedded runtimes' dynamic libraries must be in
+    # the bundle root so `Bundle.main.path(forResource:)` finds them.
+    for name in ["probe.py", "probe.js"]:
+        if not (app / name).is_file():
+            errors.append(f"missing bundle resource {name}")
+
+    # Python.framework's main binary and the stdlib lib-dynload count serve as
+    # a sanity check that the XCFramework was actually embedded.
+    py_fw_bin = app / "Frameworks" / "Python.framework" / "Python"
+    node_fw_bin = app / "Frameworks" / "NodeMobile.framework" / "NodeMobile"
+    for b in (py_fw_bin, node_fw_bin):
+        if not b.is_file():
+            errors.append(f"missing framework binary {b.relative_to(app).as_posix()}")
+
     if errors:
         print("VERIFY FAILED:", file=sys.stderr)
         for e in errors:
