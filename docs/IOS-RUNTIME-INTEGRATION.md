@@ -195,6 +195,8 @@ iOS App Store 要求二进制扩展只能放在 `Frameworks/*.framework` 里。P
 - 每次 `runPhpProbe` 写 `Documents/php-probe.ini`（memory_limit、sys_temp_dir、
   session.save_path、upload_tmp_dir 指到沙盒）并以 `PHPRC` 传入；`chdir(Documents)` 供
   脚本相对路径落盘。
+- OpenSSL 3 的 `openssl_pkey_new()` 需要配置文件（iOS 无系统 `openssl.cnf`）；探针在
+  `Documents/openssl-probe.cnf` 写最小 `[req]` 配置并 `setenv("OPENSSL_CONF", ...)`。
 - 探针 `probe.php` 覆盖 19 项：extensions/JSON/PCRE/mbstring(GBK 往返)/openssl(AES+RSA)/
   curl(curl_version 离线)/zlib/dom+libxml/simplexml+xmlreader/sqlite3/pdo_sqlite/sodium/
   iconv+base64/file/ini_set，末尾 `PROBE_PHP_RESULT: PASS|FAIL`。
