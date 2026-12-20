@@ -86,7 +86,7 @@ static const char *g_job_ini = NULL;
 static char *g_job_output = NULL;
 static int g_job_rc = 0;
 
-static void php_thread_main(void *arg) {
+static void *php_thread_main(void *arg) {
   (void)arg;
 
   if (g_job_ini != NULL) {
@@ -137,6 +137,7 @@ static void php_thread_main(void *arg) {
   }
 
   php_embed_shutdown();
+  return NULL;
 }
 
 int php_probe_run(const char *script_path, const char *ini_path, const char *out_path) {
