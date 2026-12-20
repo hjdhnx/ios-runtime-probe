@@ -102,7 +102,7 @@ static void *php_thread_main(void *arg) {
   if (php_embed_init(0, NULL) != SUCCESS) {
     g_init_state = -1;
     dispatch_semaphore_signal(g_done_sem);
-    return;
+    return NULL;
   }
   g_init_state = 1;
   dispatch_semaphore_signal(g_done_sem);
