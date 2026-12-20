@@ -337,6 +337,10 @@ static BOOL RBInitPython(NSString **errorOut) {
       docs, docs, docs];
   [ini writeToFile:iniPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
 
+  // The probe writes temp files via getcwd(); point the process cwd at the
+  // sandbox Documents dir (iOS has no writable "/").
+  chdir(docs.UTF8String);
+
   int rc = php_probe_run(script.UTF8String, iniPath.UTF8String, outPath.UTF8String);
   if (rc == -3) {
     return @{@"ok": @NO, @"output": @"php_embed_init failed (see device console for PHP diagnostics)"};

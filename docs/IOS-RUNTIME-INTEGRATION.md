@@ -111,7 +111,6 @@ cross-venv/bin → `/usr/bin` 等；设 `IPHONEOS_DEPLOYMENT_TARGET=15.0`；`uns
   - `patches/libxslt-1.1.43-backport1.patch`（sha256 `b0947696…`）
 
 ## 5. 打包与体积优化
-
 `scripts/package_ipa.sh`：
 ```
 WORK=$(mktemp -d); mkdir -p $WORK/Payload; cp -R Runner.app $WORK/Payload/Runner.app
@@ -177,6 +176,28 @@ iOS App Store 要求二进制扩展只能放在 `Frameworks/*.framework` 里。P
 - `sys.stdout/stderr` 用 `PyRun_SimpleString` 重定向到 `Documents/python-probe.out`
   （iOS 默认走系统 log）。
 - 单次 `PyRun_StringFlags(code, Py_file_input, globals, globals)` 执行探针脚本。
+
+## 8.1 PHP 8.3 集成要点
+
+- 来源：`NativePHP/php-bin-mobile` release 4.2.2 的 `ios-4.2.2-php8.3.38.zip`
+  （sha256 `e56efde5…`），解出 `Include/` + `Libraries/iphoneos/*.a`，由
+  `scripts/fetch_runtimes.sh` 放到 `ios/php/`（gitignore，不落仓）。
+- 静态链接：`libphp.a` + `libcurl` `libssl` `libcrypto` `libsodium` `libonig`
+  `libsqlite3` `libzip` `libxml2` `libz` `libiconv` `libcharset`，外加 `-lresolv`。
+  Xcode 设置了 `LIBRARY_SEARCH_PATHS = $(SRCROOT)/php/Libraries/iphoneos` 与
+  `HEADER_SEARCH_PATHS = $(SRCROOT)/php/Include/**`，C 标准 `gnu17`。
+- `libphp.a` 是 **ZTS=1** 构建 → `php_embed_init` 与之后所有调用必须同线程
+  （`ios/Runner/PhpBridge.c` 起专用 pthread，`dispatch_semaphore` 串行化）。
+  输出用 `php_embed_module.ub_write` 回调捕获到内存缓冲，运行结束写 `Documents/php-probe.out`；
+  错误日志走 `log_message` 回调。
+- `libphp.a` 内编入 `nativephp` 扩展，引用 `NativePHPCall`/`NativePHPCan`/
+  `NativeElement_*`/`NativeUI_*` 宿主符号 — 探针不跑它们，`PhpBridge.c` 提供空桩。
+- 每次 `runPhpProbe` 写 `Documents/php-probe.ini`（memory_limit、sys_temp_dir、
+  session.save_path、upload_tmp_dir 指到沙盒）并以 `PHPRC` 传入；`chdir(Documents)` 供
+  脚本相对路径落盘。
+- 探针 `probe.php` 覆盖 19 项：extensions/JSON/PCRE/mbstring(GBK 往返)/openssl(AES+RSA)/
+  curl(curl_version 离线)/zlib/dom+libxml/simplexml+xmlreader/sqlite3/pdo_sqlite/sodium/
+  iconv+base64/file/ini_set，末尾 `PROBE_PHP_RESULT: PASS|FAIL`。
 
 ## 9. GitHub Actions workflow（.github/workflows/build-ios.yml）
 
