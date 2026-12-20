@@ -337,6 +337,14 @@ static BOOL RBInitPython(NSString **errorOut) {
       docs, docs, docs];
   [ini writeToFile:iniPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
 
+  // OpenSSL 3 needs a config file for key generation (openssl_pkey_new);
+  // there is no system openssl.cnf on iOS, so ship a minimal one in Documents
+  // and point OPENSSL_CONF at it.
+  NSString *opensslConf = [docs stringByAppendingPathComponent:@"openssl-probe.cnf"];
+  NSString *conf = @"[req]\ndistinguished_name = req_distinguished_name\n[req_distinguished_name]\n";
+  [conf writeToFile:opensslConf atomically:YES encoding:NSUTF8StringEncoding error:nil];
+  setenv("OPENSSL_CONF", opensslConf.UTF8String, 1);
+
   // The probe writes temp files via getcwd(); point the process cwd at the
   // sandbox Documents dir (iOS has no writable "/").
   chdir(docs.UTF8String);

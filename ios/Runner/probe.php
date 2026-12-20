@@ -221,7 +221,7 @@ check('sodium', function () {
     if ($pt !== 'secret') {
         throw new RuntimeException('secretbox roundtrip mismatch');
     }
-    return sodium_version_string();
+    return defined('SODIUM_LIBRARY_VERSION') ? SODIUM_LIBRARY_VERSION : 'ok';
 });
 
 check('iconv + base64', function () {
