@@ -36,6 +36,11 @@ import UIKit
           let res = RuntimeBridge.runNodeProbe()
           DispatchQueue.main.async { result(res) }
         }
+      case "runPhp":
+        DispatchQueue.global(qos: .userInitiated).async {
+          let res = RuntimeBridge.runPhpProbe()
+          DispatchQueue.main.async { result(res) }
+        }
       default:
         result(FlutterMethodNotImplemented)
       }

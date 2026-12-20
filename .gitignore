@@ -13,6 +13,7 @@ build/
 # Runtime artifacts fetched at build time (not committed; see scripts/fetch_runtimes.sh)
 ios/Python.xcframework/
 ios/NodeMobile.xcframework/
+ios/php/
 dist/
 __pycache__/ and *.pyc
 

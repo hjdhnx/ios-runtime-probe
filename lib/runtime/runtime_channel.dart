@@ -9,7 +9,7 @@ class ProbeResult {
   final String output;
 }
 
-/// Native bridge to the embedded Node.js 24 / CPython 3.12 runtimes.
+/// Native bridge to the embedded Node.js 24 / CPython 3.12 / PHP 8.3 runtimes.
 ///
 /// Native side lives in `ios/Runner/AppDelegate.swift`; method channel name
 /// is shared with it.
@@ -20,6 +20,8 @@ class RuntimeChannel {
   Future<ProbeResult> runPython() => _run('runPython');
 
   Future<ProbeResult> runNode() => _run('runNode');
+
+  Future<ProbeResult> runPhp() => _run('runPhp');
 
   Future<ProbeResult> _run(String method) async {
     final Map<dynamic, dynamic>? map =

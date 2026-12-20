@@ -36,11 +36,16 @@ echo "=== architecture checks ==="
             "$APP/Frameworks/NodeMobile.framework/NodeMobile" \
             "$APP/Frameworks/lxml.etree.framework/lxml.etree" \
             "$APP/Frameworks/Crypto.Cipher._raw_aes.framework/Crypto.Cipher._raw_aes" \
-            "$APP/Frameworks/markupsafe._speedups.framework/markupsafe._speedups"; do
+            "$APP/Frameworks/markupsafe._speedups.framework/markupsafe._speedups" \
+            "$APP/Runner" "$APP/probe.php"; do
     if [ -f "$fw" ]; then
       echo "$fw"
-      lipo -info "$fw"
-      otool -L "$fw" | head -5
+      if file "$fw" | grep -q Mach-O; then
+        lipo -info "$fw"
+        otool -L "$fw" | head -5
+      else
+        echo "  (non-Mach-O resource, $(stat -f%z "$fw" 2>/dev/null || stat -c%s "$fw") bytes)"
+      fi
     else
       echo "MISSING: $fw"
     fi

@@ -11,6 +11,7 @@
 // XCFramework slice headers (see ios/Runner.xcodeproj/project.pbxproj).
 #include "Python.h"
 #import "NodeMobile.h"
+#include "PhpBridge.h"
 
 static NSString *RBReadFile(NSString *path) {
   NSData *data = [NSData dataWithContentsOfFile:path];
@@ -310,6 +311,47 @@ static BOOL RBInitPython(NSString **errorOut) {
   } @finally {
     [gPythonLock unlock];
   }
+}
+
+#pragma mark - PHP 8.3
+
++ (NSDictionary *)runPhpProbe {
+  NSString *script = [[NSBundle mainBundle] pathForResource:@"probe" ofType:@"php"];
+  if (script == nil) {
+    return @{@"ok": @NO, @"output": @"probe.php not found in app bundle"};
+  }
+
+  NSString *docs = RBDocumentsDir();
+  NSString *outPath = [docs stringByAppendingPathComponent:@"php-probe.out"];
+  [[NSFileManager defaultManager] removeItemAtPath:outPath error:nil];
+
+  // php.ini lives next to the probe output; writable paths (session/tmp) point
+  // into the sandbox Documents dir since iOS has no /tmp.
+  NSString *iniPath = [docs stringByAppendingPathComponent:@"php-probe.ini"];
+  NSString *ini = [NSString stringWithFormat:
+      @"display_errors=1\nerror_reporting=E_ALL\n"
+       "memory_limit=128M\nmax_execution_time=0\n"
+       "variables_order=EGPCS\nrequest_order=GP\n"
+       "date.timezone=UTC\n"
+       "sys_temp_dir=%@\nsession.save_path=%@\nupload_tmp_dir=%@\n",
+      docs, docs, docs];
+  [ini writeToFile:iniPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
+
+  int rc = php_probe_run(script.UTF8String, iniPath.UTF8String, outPath.UTF8String);
+  if (rc == -3) {
+    return @{@"ok": @NO, @"output": @"php_embed_init failed (see device console for PHP diagnostics)"};
+  } else if (rc == -2) {
+    return @{@"ok": @NO, @"output": @"failed to start PHP pthread"};
+  }
+
+  NSString *out = RBReadFile(outPath);
+  BOOL ok = rc == 0 && [out rangeOfString:@"PROBE_PHP_RESULT: PASS"].location != NSNotFound;
+  if (out.length == 0) {
+    out = [NSString stringWithFormat:@"(no output captured; php_probe_run returned %d)", rc];
+  } else if (!ok) {
+    out = [out stringByAppendingFormat:@"\n(php_probe_run returned %d)", rc];
+  }
+  return @{@"ok": @(ok), @"output": out};
 }
 
 @end

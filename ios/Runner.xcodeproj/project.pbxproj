@@ -23,6 +23,8 @@
 		A10000010000000000000006 /* NodeMobile.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A10000020000000000000005 /* NodeMobile.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A10000010000000000000007 /* probe.py in Resources */ = {isa = PBXBuildFile; fileRef = A10000020000000000000007 /* probe.py */; };
 		A10000010000000000000008 /* probe.js in Resources */ = {isa = PBXBuildFile; fileRef = A10000020000000000000008 /* probe.js */; };
+		A10000010000000000000009 /* probe.php in Resources */ = {isa = PBXBuildFile; fileRef = A1000002000000000000000A /* probe.php */; };
+		A1000001000000000000000B /* PhpBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = A1000002000000000000000C /* PhpBridge.c */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,7 +75,10 @@
 		A10000020000000000000005 /* NodeMobile.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = NodeMobile.xcframework; path = NodeMobile.xcframework; sourceTree = "<group>"; };
 		A10000020000000000000007 /* probe.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = probe.py; sourceTree = "<group>"; };
 		A10000020000000000000008 /* probe.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = probe.js; sourceTree = "<group>"; };
+		A1000002000000000000000A /* probe.php */ = {isa = PBXFileReference; lastKnownFileType = text.script.php; path = probe.php; sourceTree = "<group>"; };
 		A10000020000000000000009 /* RuntimeBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeBridge.h; sourceTree = "<group>"; };
+		A1000002000000000000000C /* PhpBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = PhpBridge.c; sourceTree = "<group>"; };
+		A1000002000000000000000D /* PhpBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PhpBridge.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -153,8 +158,11 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				A10000020000000000000009 /* RuntimeBridge.h */,
 				A10000020000000000000001 /* RuntimeBridge.mm */,
+				A1000002000000000000000D /* PhpBridge.h */,
+				A1000002000000000000000C /* PhpBridge.c */,
 				A10000020000000000000007 /* probe.py */,
 				A10000020000000000000008 /* probe.js */,
+				A1000002000000000000000A /* probe.php */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -262,6 +270,7 @@
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				A10000010000000000000007 /* probe.py in Resources */,
 				A10000010000000000000008 /* probe.js in Resources */,
+				A10000010000000000000009 /* probe.php in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -318,6 +327,7 @@
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				A10000010000000000000001 /* RuntimeBridge.mm in Sources */,
+				A1000001000000000000000B /* PhpBridge.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -386,7 +396,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -417,6 +427,27 @@
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)/Python.framework/Headers",
 					"$(BUILT_PRODUCTS_DIR)/NodeMobile.framework/Headers",
+					"$(SRCROOT)/php/Include/**",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/php/Libraries/iphoneos",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lphp",
+					"-lcurl",
+					"-lssl",
+					"-lcrypto",
+					"-lsodium",
+					"-lonig",
+					"-lsqlite3",
+					"-lzip",
+					"-lxml2",
+					"-lz",
+					"-liconv",
+					"-lcharset",
+					"-lresolv",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -512,7 +543,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
@@ -570,7 +601,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -603,6 +634,27 @@
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)/Python.framework/Headers",
 					"$(BUILT_PRODUCTS_DIR)/NodeMobile.framework/Headers",
+					"$(SRCROOT)/php/Include/**",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/php/Libraries/iphoneos",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lphp",
+					"-lcurl",
+					"-lssl",
+					"-lcrypto",
+					"-lsodium",
+					"-lonig",
+					"-lsqlite3",
+					"-lzip",
+					"-lxml2",
+					"-lz",
+					"-liconv",
+					"-lcharset",
+					"-lresolv",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -630,6 +682,27 @@
 					"$(inherited)",
 					"$(BUILT_PRODUCTS_DIR)/Python.framework/Headers",
 					"$(BUILT_PRODUCTS_DIR)/NodeMobile.framework/Headers",
+					"$(SRCROOT)/php/Include/**",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/php/Libraries/iphoneos",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lphp",
+					"-lcurl",
+					"-lssl",
+					"-lcrypto",
+					"-lsodium",
+					"-lonig",
+					"-lsqlite3",
+					"-lzip",
+					"-lxml2",
+					"-lz",
+					"-liconv",
+					"-lcharset",
+					"-lresolv",
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

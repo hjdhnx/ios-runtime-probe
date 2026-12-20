@@ -55,6 +55,7 @@
 | `14caaa4` | 体积优化：Node 换 lite、Python 裁剪、strip -x、zip -9、obfuscate，升 1.0.1+2 | IPA 降到 **40,991,224 字节**（-36%） |
 | `fe840ca` | strip 只处理 Python/Node 扩展，跳过 Flutter.framework / App.framework（AOT 快照） | CI success |
 | **v1.0.1** | 发布：`IosRuntimeProbe-1.0.1-unsigned.ipa` **40,991,224 字节**，sha256 `1be70bbb…` | 用户真机验证继续 PASS |
+| 2026-12-21 | 第 3 个原生运行时 **PHP 8.3.38**（NativePHP/php-bin-mobile 4.2.2 的 iOS arm64 静态库，含 curl/openssl/zlib/mbstring/dom/sqlite3/sodium 等 27 个扩展）：`ios/Runner/PhpBridge.c`（专用 pthread + `php_embed_init` + `ub_write` 捕获 + nativephp 扩展宿主符号空桩）、`probe.php`（19 项检查）、UI 第三按钮「运行 PHP」、`app/runtime-lock/php-runtime.json`、升 1.1.0+3 | CI 构建真机验收待做 |
 
 其它一次性和过程性修复：
 

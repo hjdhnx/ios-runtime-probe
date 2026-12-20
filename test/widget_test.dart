@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ios_runtime_probe/main.dart';
 
@@ -7,6 +8,8 @@ void main() {
     await tester.pumpWidget(const ProbeApp());
     expect(find.text('运行 Python'), findsOneWidget);
     expect(find.text('运行 Node.js'), findsOneWidget);
+    expect(find.text('运行 PHP'), findsOneWidget);
+    expect(find.byKey(const Key('run_php')), findsOneWidget);
     expect(find.text('点击上方按钮运行探针'), findsOneWidget);
   });
 

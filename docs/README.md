@@ -7,6 +7,6 @@ PHP / Ruby / 其它原生二进制运行时（C/C++ 库、解释器、JS 引擎�
 |---|---|---|
 | [PROJECT-HISTORY.md](PROJECT-HISTORY.md) | 需求、关键决策、CI 演进时间线、踩过的坑、版本发布记录 | 想知道「为什么是现在这个样子」 |
 | [IOS-RUNTIME-INTEGRATION.md](IOS-RUNTIME-INTEGRATION.md) | 技术原理与构建管线逐步骤说明（XCFramework、`.fwork` 框架化、交叉 venv、静态库、strip、体积优化） | 要改构建脚本 / 排查 CI 失败 |
-| [ADD-NEW-RUNTIME.md](ADD-NEW-RUNTIME.md) | 新增一个原生运行时的检查清单与 PHP 适配要点（未实测，标注了不确定性） | 要接 PHP 等下一个运行时 |
+| [ADD-NEW-RUNTIME.md](ADD-NEW-RUNTIME.md) | 新增一个原生运行时的检查清单与 PHP 实测落地要点（NativePHP 静态库、ZTS 专用 pthread、宿主空桩） | 要接 PHP / 其它下一个运行时 |
 
 仓库根目录 `README.md` 只讲「这个探针是什么、怎么出包」，细节都在本目录。

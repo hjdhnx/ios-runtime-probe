@@ -2,8 +2,34 @@
 
 > 结论前置：本仓库的管线是「**预编译或 CI 交叉编译出 iOS arm64 的 XCFramework/静态库 →
 > 放进 Runner.app → ObjC++ 桥接调它 → 探针脚本跑通**」。PHP、Lua、ruby 这类都能套这个模板，
-> **但每个运行时的最大难点不同，先做可行性 Spike 再动工**。下面的 PHP 适配要点是**未实测**
-> 的调研结论，不要直接当既定事实。
+> **但每个运行时的最大难点不同，先做可行性 Spike 再动工**。
+>
+> **PHP 已实测落地（2026-12-21）**：PHP 8.3.38 走 **NativePHP/php-bin-mobile release 4.2.2**
+> 的 iOS arm64 静态库（`Include/` + `Libraries/iphoneos/*.a`，`bin.nativephp.com` 清单
+> `https://bin.nativephp.com/main/4.2.2.json`），**不走交叉编译**。实测要点：
+>
+> - 静态库一共 12 个 `.a`，必须全部链接：`libphp.a` + `libcurl` `libssl` `libcrypto`
+>   `libsodium` `libonig` `libsqlite3` `libzip` `libxml2` `libz` `libiconv` `libcharset`，
+>   外加 `-lresolv`。
+> - `libphp.a` 是 **ZTS=1** 构建 → `php_embed_init` 与之后所有 PHP 调用**必须同一线程**。
+>   探针用专用 pthread（`ios/Runner/PhpBridge.c`），请求结束不能 `php_embed_shutdown`
+>   （TSRM 会 `pthread_key_delete` 后 `tsrm_startup` 不再可重入；要重启只能整个进程重来）。
+> - `libphp.a` 里编进了 **nativephp 扩展**，其函数表引用 `NativePHPCall`/`NativePHPCan`/
+>   `NativeElement_*`/`NativeUI_*` 这些 Swift 侧符号；探针不跑它们，在 `PhpBridge.c` 里给空桩即可。
+> - 该构建**无 `zend_extension=opcache` 加载路径**（opcache 编译进去了，`opcache.enable=0` 默认）；
+>   **`nativephp` 扩展名会在 `phpinfo()`/`extension_loaded('nativephp')` 可见，无影响**。
+> - 扩展清单（`php_config.h` 实测）：json pcre mbstring openssl curl zlib dom simplexml xml
+>   xmlreader xmlwriter sqlite3 pdo_sqlite sodium iconv hash filter session ctype tokenizer
+>   fileinfo posix sockets bcmath phar random reflection。**没有** gd / intl / mysql / zip 扩展
+>   （libzip 只是给 phar 用的）。这正好覆盖 DsPlayer 的 `t4_demo` PHP 源（`curl_*`/`openssl_*`/
+>   `mb_*`/`dom`/`simplexml`/`gzdecode`/`hash_*` 全在）。
+> - 编译设置：`GCC_C_LANGUAGE_STANDARD = gnu17`（PHP 头文件要 C17 的 `bool`/`_Bool`），
+>   `HEADER_SEARCH_PATHS` 加 `$(SRCROOT)/php/Include/**`，`LIBRARY_SEARCH_PATHS` 加
+>   `$(SRCROOT)/php/Libraries/iphoneos`。
+> - 许可：PHP License 3.01 + 各依赖（OpenSSL Apache-2.0 / curl MIT / libxml2 MIT / onig BSD /
+>   sodium ISC / SQLite 公有领域 / libzip BSD / libiconv LGPL），分发时随包附许可文本。
+>
+> 下面 §1 的「未实测」内容保留作历史调研记录；以本段实测要点为准。
 
 ## 0. 先问三个问题（决定难度）
 

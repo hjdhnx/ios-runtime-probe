@@ -37,8 +37,7 @@ class _ProbePageState extends State<ProbePage> {
   final RuntimeChannel _channel = RuntimeChannel();
   final List<_LogLine> _lines = <_LogLine>[];
   final ScrollController _scroll = ScrollController();
-  bool _pyRunning = false;
-  bool _nodeRunning = false;
+  final Set<String> _running = <String>{};
 
   @override
   void dispose() {
@@ -65,20 +64,12 @@ class _ProbePageState extends State<ProbePage> {
     });
   }
 
-  Future<void> _run(bool python) async {
-    final String tag = python ? 'python' : 'node';
-    if (python ? _pyRunning : _nodeRunning) return;
-    setState(() {
-      if (python) {
-        _pyRunning = true;
-      } else {
-        _nodeRunning = true;
-      }
-    });
+  Future<void> _run(String tag, Future<ProbeResult> Function() probe) async {
+    if (_running.contains(tag)) return;
+    setState(() => _running.add(tag));
     _append(tag, '>>> starting $tag probe ...');
     try {
-      final ProbeResult res =
-          python ? await _channel.runPython() : await _channel.runNode();
+      final ProbeResult res = await probe();
       _append(tag, res.output);
       _append(
           tag, res.ok ? '=== $tag probe PASSED ===' : '=== $tag probe FAILED ===');
@@ -86,14 +77,39 @@ class _ProbePageState extends State<ProbePage> {
       _append(tag, 'ERROR: $e');
     } finally {
       if (mounted) {
-        setState(() {
-          if (python) {
-            _pyRunning = false;
-          } else {
-            _nodeRunning = false;
-          }
-        });
+        setState(() => _running.remove(tag));
       }
+    }
+  }
+
+  Widget _runButton(String key, String tag, String label) {
+    final bool busy = _running.contains(tag);
+    return Expanded(
+      child: FilledButton.icon(
+        key: Key(key),
+        onPressed: busy ? null : () => _run(tag, () => _probeFor(tag)),
+        icon: busy
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.play_arrow),
+        label: Text(label),
+      ),
+    );
+  }
+
+  Future<ProbeResult> _probeFor(String tag) {
+    switch (tag) {
+      case 'python':
+        return _channel.runPython();
+      case 'node':
+        return _channel.runNode();
+      case 'php':
+        return _channel.runPhp();
+      default:
+        throw StateError('unknown probe: $tag');
     }
   }
 
@@ -116,35 +132,11 @@ class _ProbePageState extends State<ProbePage> {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
             child: Row(
               children: <Widget>[
-                Expanded(
-                  child: FilledButton.icon(
-                    key: const Key('run_python'),
-                    onPressed: _pyRunning ? null : () => _run(true),
-                    icon: _pyRunning
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.play_arrow),
-                    label: const Text('运行 Python'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton.icon(
-                    key: const Key('run_node'),
-                    onPressed: _nodeRunning ? null : () => _run(false),
-                    icon: _nodeRunning
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.play_arrow),
-                    label: const Text('运行 Node.js'),
-                  ),
-                ),
+                _runButton('run_python', 'python', '运行 Python'),
+                const SizedBox(width: 8),
+                _runButton('run_node', 'node', '运行 Node.js'),
+                const SizedBox(width: 8),
+                _runButton('run_php', 'php', '运行 PHP'),
               ],
             ),
           ),
@@ -153,7 +145,7 @@ class _ProbePageState extends State<ProbePage> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Node.js 24 / CPython 3.12 (iOS embedded) — 运行结果输出到下方日志区',
+                'Node.js 24 / CPython 3.12 / PHP 8.3 (iOS embedded) — 运行结果输出到下方日志区',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ),
@@ -183,7 +175,9 @@ class _ProbePageState extends State<ProbePage> {
                           final _LogLine l = _lines[i];
                           final Color color = l.tag == 'python'
                               ? const Color(0xFF8AD6FF)
-                              : const Color(0xFFB6F09C);
+                              : l.tag == 'php'
+                                  ? const Color(0xFFFFD479)
+                                  : const Color(0xFFB6F09C);
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 1),
                             child: Text.rich(

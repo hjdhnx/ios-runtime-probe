@@ -1,0 +1,53 @@
+{
+  "toolchain": {
+    "flutter": "3.47.2",
+    "dart_sdk": "3.13.2",
+    "xcode_runner": "macos-26"
+  },
+  "node": {
+    "engine": "Node.js 24 LTS (fogtape/nodejs-mobile recipe)",
+    "version": "24.22.1",
+    "mobile_version": "24.22.1-0",
+    "release_tag": "v24.22.1-0",
+    "asset": "nodejs-mobile-ios-lite-24.22.1-0.zip",
+    "url": "https://github.com/fogtape/nodejs-mobile/releases/download/v24.22.1-0/nodejs-mobile-ios-lite-24.22.1-0.zip",
+    "sha256": "d973f3c6b836834d3a6dbd6b0462aaebf7bb7e914661f38ff937bf1f84fc35ad",
+    "flavor": "lite",
+    "slices": ["ios-arm64", "ios-arm64-simulator"],
+    "license": "MIT"
+  },
+  "python": {
+    "version": "3.12.16",
+    "abi": "cp312",
+    "support_package": "beeware/Python-Apple-support 3.12-b14",
+    "support_url": "https://github.com/beeware/Python-Apple-support/releases/download/3.12-b14/Python-3.12-iOS-support.b14.tar.gz",
+    "support_sha256": "60eea051ebccdca4fd87121ac61e901fcb1fdfca4220b74f8b743e57afe82d8c",
+    "min_ios": "15.0",
+    "slices": ["ios-arm64", "ios-arm64_x86_64-simulator"],
+    "license": "PSF-2.0"
+  },
+  "php": {
+    "version": "8.3.38",
+    "sapi": "embed (php_embed_init, ZTS build, dedicated pthread)",
+    "source_package": "NativePHP/php-bin-mobile release 4.2.2 (manifest https://bin.nativephp.com/main/4.2.2.json)",
+    "url": "https://bin.nativephp.com/main/8.3/ios/ios-4.2.2-php8.3.38.zip",
+    "sha256": "e56efde59cf81d78f115d89eceabb29eb54ee984793a0890acc04efb2a0f89d1",
+    "size": 32911709,
+    "slices": ["ios-arm64 (Libraries/iphoneos)"],
+    "min_ios": "15.0",
+    "static_libs": [
+      "libphp.a", "libcurl.a", "libssl.a", "libcrypto.a", "libsodium.a",
+      "libonig.a", "libsqlite3.a", "libzip.a", "libxml2.a", "libz.a",
+      "libiconv.a", "libcharset.a"
+    ],
+    "extensions": [
+      "json", "pcre", "mbstring", "openssl", "curl", "zlib",
+      "dom", "simplexml", "xml", "xmlreader", "xmlwriter",
+      "sqlite3", "pdo_sqlite", "sodium", "iconv", "hash",
+      "filter", "session", "ctype", "tokenizer", "fileinfo",
+      "posix", "sockets", "bcmath", "phar", "random", "reflection"
+    ],
+    "note": "libphp.a bundles the nativephp extension whose function table references host symbols NativePHPCall/NativePHPCan/NativeElement_*/NativeUI_*; PhpBridge.c supplies empty stubs. ZTS=1: php_embed_init and every PHP call share one dedicated pthread.",
+    "license": "PHP License 3.01 (+ OpenSSL Apache-2.0, curl MIT, SQLite public domain, libxml2 MIT, oniguruma BSD, sodium ISC, zlib, libzip BSD, libiconv LGPL)"
+  }
+}
