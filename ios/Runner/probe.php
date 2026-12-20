@@ -26,7 +26,7 @@ function check(string $name, callable $fn): void {
 }
 
 plog('hello world from PHP ' . PHP_VERSION . ' (sapi=' . PHP_SAPI . ', os=' . PHP_OS_FAMILY . ', arch=' . php_uname('m') . ')');
-plog('PHP_INT_SIZE=' . PHP_INT_SIZE . ' ZTS=' . (ZTS ? '1' : '0'));
+plog('PHP_INT_SIZE=' . PHP_INT_SIZE . ' ZTS=' . (defined('ZEND_THREAD_SAFE') && ZEND_THREAD_SAFE ? '1' : '0'));
 
 $requiredExtensions = [
     'json', 'pcre', 'mbstring', 'openssl', 'curl', 'zlib',
