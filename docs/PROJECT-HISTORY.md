@@ -1,7 +1,7 @@
 # 项目来龙去脉
 
 > 仓库：https://github.com/hjdhnx/ios-runtime-probe
-> 状态：v1.1.0 已发布（2026-12-21，三运行时 PHP 8.3.38 + Node 24 + CPython 3.12）；v1.2.0 待发布（PHP 补 MySQL/zip/exif/calendar/ftp/soap + 体积精简，详见 §3 末行）
+> 状态：v1.2.0 已发布（2026-12-21，三运行时 Node 24 + CPython 3.12 + PHP 8.3.38，PHP 含 MySQL/zip/exif/calendar/ftp/soap 扩展并默认启用）；真机 PHP 探针待用户验收
 
 ## 1. 起因与目标
 
@@ -107,7 +107,7 @@
 | v1.0.0 | `v1.0.0` | `4985762` | 64,244,990 | `3c33d8d7edd996852edad7c056563d7bf174123c1ae57511068f920f0d3adac3` | 首版，Node full + 全量 Python |
 | v1.0.1 | `v1.0.1` | `fe840ca` | 40,991,224 | `1be70bbeba7ab7e95517ce0a71dc2f44d69a9dcfca0ffa66133a25f0683be429` | 体积优化版（-36%），Node lite |
 | v1.1.0 | `v1.1.0` | `9f4d309` | 48,255,101 | `ed76e291f573741f21dac3df0339c50bcad870f47e01a0da9b3aab4abbdfe758` | 第 3 个原生运行时 PHP 8.3.38（含 curl/openssl/zlib/mbstring/dom/sqlite3/sodium 等 27 个扩展） |
-| v1.2.0 | `v1.2.0`（待打） | `8603f89` | 47,146,377 | `0da7e16ed5ceec13b03dfb42adb0d9ac9de7561d2db920cd138e55fd196b1ca6` | MySQL(mysqlnd/mysqli/pdo_mysql)+zip/exif/calendar/ftp/soap 交叉编入 + 全部默认启用 + Python 裁剪修复 + strip Runner/fat 框架（IPA -1.1MB） |
+| v1.2.0 | `v1.2.0` | `45d372c` | 47,146,387 | `bc4fd9eeef2403d879e9183c80f00cc3e776ff4d632f20f8e19707129c373e57` | MySQL(mysqlnd/mysqli/pdo_mysql)+zip/exif/calendar/ftp/soap 交叉编入 + 全部默认启用 + Python 裁剪修复 + strip Runner/fat 框架（IPA -1.1MB） |
 
 资产（Release 每版 4 个）：`IosRuntimeProbe-<ver>-unsigned.ipa`、`build-evidence.txt`、
 `arch-checks.txt`、`frameworks.txt`。
