@@ -442,15 +442,25 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
     # by runtime code and account for >10MB of the IPA:
     #   - stdlib test suite, IDLE, bundled pip wheel (ensurepip), Tk, 2to3,
     #     pydoc topic data, turtle demo
+    #   - unittest/venv (test runner / env builder) and doctest/pydoc/pdb/cgitb/
+    #     turtle (dev/debug tooling): verified no runtime module imports them
+    #     (the only top-level importers are test/debug modules themselves)
     #   - CPython test-only extension modules (also checked in verify)
     PRUNE_STDLIB = [
         "test", "idlelib", "ensurepip", "tkinter", "lib2to3",
         "pydoc_data", "turtledemo",
+        "unittest", "venv",
     ]
     for name in PRUNE_STDLIB:
         d = py_lib / name
         if d.exists():
             shutil.rmtree(d)
+            print(f"pruned stdlib/{name}")
+    for name in ("doctest.py", "pydoc.py", "turtle.py", "pdb.py",
+                 "cgitb.py"):
+        f = py_lib / name
+        if f.exists():
+            f.unlink()
             print(f"pruned stdlib/{name}")
     TEST_EXTENSIONS = {
         "_testbuffer", "_testcapi", "_testclinic", "_testimportmultiple",
@@ -504,6 +514,12 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
         if d.is_dir() and d.parent.name in ("certifi",):
             shutil.rmtree(d)
             print(f"pruned site-packages/{d.relative_to(site_packages)}")
+    # C sources / type stubs shipped inside pure-python wheels (markupsafe, lxml).
+    for pattern in ("*.c", "*.pyi"):
+        for f in site_packages.rglob(pattern):
+            f.unlink()
+    for marker in site_packages.rglob("py.typed"):
+        marker.unlink()
 
     # 5) convert every .so into a Frameworks/<module>.framework + .fwork marker
     n_stdlib = process_so_tree(app, py_lib / "lib-dynload")
@@ -512,7 +528,15 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
 
     # 6) strip local symbols (-x keeps exported symbols) from every Mach-O
     # binary in Frameworks to shrink the link-edit/symbol table payload.
+    # Python.framework/Python ships as a single-slice fat archive (0xcafebabe)
+    # even for arm64; strip handles both thin and fat.
     STRIP_SKIP = {"Flutter.framework", "App.framework"}
+    MACHO_MAGICS = {
+        b"\xcf\xfa\xed\xfe",  # MH_MAGIC_64 (little-endian)
+        b"\xfe\xed\xfa\xcf",
+        b"\xca\xfe\xba\xbe",  # FAT_MAGIC (big-endian)
+        b"\xbe\xba\xfe\xca",
+    }
     stripped = 0
     for fw in sorted((app / "Frameworks").glob("*.framework")):
         if fw.name in STRIP_SKIP:
@@ -525,12 +549,20 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
                     break
         if not main_bin.is_file():
             continue
-        head = main_bin.read_bytes()[:4]
-        if head != b"\xcf\xfa\xed\xfe":  # 0xfeedfacf little-endian (MH_MAGIC_64)
+        if main_bin.read_bytes()[:4] not in MACHO_MAGICS:
             continue
         subprocess.run(["strip", "-x", str(main_bin)], check=True)
         stripped += 1
     print(f"stripped -x on {stripped} framework binaries")
+
+    # 6b) strip the main executable too. The embedded PHP static libraries carry
+    # their full local symbol tables (~270KB of __TEXT); -x keeps exported
+    # symbols so frameworks and dlsym lookups still resolve.
+    main_bin = app / "Runner"
+    if main_bin.is_file() and main_bin.read_bytes()[:4] in MACHO_MAGICS:
+        subprocess.run(["strip", "-x", str(main_bin)], check=True)
+        print("stripped -x on Runner")
+
     print(f"assembled Python runtime into {app}")
 
 

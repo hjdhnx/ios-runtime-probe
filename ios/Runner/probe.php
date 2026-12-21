@@ -222,21 +222,17 @@ check('mysql drivers', function () {
     // Reachability probe only: the sandbox has no MySQL server, so a real
     // connection attempt must fail with a network error rather than crash or
     // report the driver missing. 127.0.0.1:1 is closed -> connect errno set.
-    $mode = mysqli_report(MYSQLI_REPORT_OFF);
+    mysqli_report(MYSQLI_REPORT_OFF);
     $errno = 0;
-    try {
-        $link = mysqli_init();
-        if (!$link) {
-            throw new RuntimeException('mysqli_init returned false');
+    $link = mysqli_init();
+    if (!$link) {
+        throw new RuntimeException('mysqli_init returned false');
+    }
+    if (!@$link->real_connect('127.0.0.1', 'u', 'p', '', 1)) {
+        $errno = mysqli_connect_errno();
+        if ($errno === 0) {
+            throw new RuntimeException('failed connect without errno');
         }
-        if (!@$link->real_connect('127.0.0.1', 'u', 'p', '', 1)) {
-            $errno = mysqli_connect_errno();
-            if ($errno === 0) {
-                throw new RuntimeException('failed connect without errno');
-            }
-        }
-    } finally {
-        mysqli_report($mode);
     }
     return 'mysqlnd=' . (extension_loaded('mysqlnd') ? 'yes' : 'no')
         . ' pdo_drivers=' . implode(',', $drivers) . ' connect_errno=' . $errno;
@@ -298,6 +294,17 @@ check('ftp + soap', function () {
         throw new RuntimeException('soap classes missing');
     }
     return 'ok';
+});
+
+check('opcache enabled', function () {
+    $info = opcache_get_status(false);
+    if (!is_array($info)) {
+        throw new RuntimeException('opcache_get_status failed');
+    }
+    if (empty($info['opcache_enabled'])) {
+        throw new RuntimeException('opcache is not enabled by default');
+    }
+    return 'used=' . ($info['memory_usage']['used_memory'] ?? 0) . 'B';
 });
 
 check('sodium', function () {

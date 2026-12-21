@@ -327,13 +327,33 @@ static BOOL RBInitPython(NSString **errorOut) {
 
   // php.ini lives next to the probe output; writable paths (session/tmp) point
   // into the sandbox Documents dir since iOS has no /tmp.
+  //
+  // Every extension this build carries is enabled by default here, so callers
+  // get a working database/archive stack without writing their own ini:
+  //   - mysqlnd / mysqli / pdo_mysql (MySQL + MariaDB, TLS via OpenSSL)
+  //   - sqlite3 / pdo_sqlite
+  //   - zip (ZipArchive), exif, calendar, ftp (+FTPS), soap, curl, openssl,
+  //     mbstring, dom/simplexml/xmlreader/xmlwriter, zlib, sodium, iconv
+  //   - opcache (compiled into libphp.a, registered as a zend extension)
   NSString *iniPath = [docs stringByAppendingPathComponent:@"php-probe.ini"];
   NSString *ini = [NSString stringWithFormat:
       @"display_errors=1\nerror_reporting=E_ALL\n"
        "memory_limit=128M\nmax_execution_time=0\n"
        "variables_order=EGPCS\nrequest_order=GP\n"
        "date.timezone=UTC\n"
-       "sys_temp_dir=%@\nsession.save_path=%@\nupload_tmp_dir=%@\n",
+       "sys_temp_dir=%@\nsession.save_path=%@\nupload_tmp_dir=%@\n"
+       // database drivers
+       "mysqli.default_port=3306\n"
+       "pdo_mysql.default_socket=\n"
+       "mysqlnd.net_read_timeout=30\n"
+       // image / archive extensions
+       "exif.encode_unicode=UTF-8\nexif.decode_jis=JIS\n"
+       // opcache (shared memory only; JIT is unavailable on iOS)
+       "opcache.enable=1\nopcache.enable_cli=1\n"
+       "opcache.memory_consumption=128\nopcache.interned_strings_buffer=16\n"
+       "opcache.max_accelerated_files=4000\n"
+       "opcache.validate_timestamps=1\nopcache.revalidate_freq=0\n"
+       "opcache.jit=disable\nopcache.jit_buffer_size=0\n",
       docs, docs, docs];
   [ini writeToFile:iniPath atomically:YES encoding:NSUTF8StringEncoding error:nil];
 

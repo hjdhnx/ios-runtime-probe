@@ -15,7 +15,12 @@ iPhone:
   libraries + headers, embed SAPI) with `json`, `pcre`, `mbstring`, `openssl`,
   `curl`, `zlib`, `dom`, `simplexml`, `xmlreader`/`xmlwriter`, `sqlite3`,
   `pdo_sqlite`, `sodium`, `iconv`, `hash`, `filter`, `session`, `ctype`,
-  `tokenizer`, `fileinfo`, `posix`, `sockets`, `bcmath` compiled in.
+  `tokenizer`, `fileinfo`, `posix`, `sockets`, `bcmath` compiled in, plus
+  `mysqlnd`, `mysqli`, `pdo_mysql`, `zip`, `exif`, `calendar`, `ftp`, `soap`
+  cross-compiled from the matching PHP 8.3.38 source into `libphp_extras.a`
+  (`scripts/build_php_extras.py`) and registered as built-in modules. All of
+  them are enabled by default in the generated `php.ini` (MySQL, SQLite,
+  zip, exif, calendar, ftp, soap, opcache).
 
 The app is a single screen with a **运行 Python** button, a **运行 Node.js**
 button, a **运行 PHP** button and a scrollable log area. Each button runs a
@@ -53,11 +58,13 @@ required. `.github/workflows/build-ios.yml`:
    `dist/IosRuntimeProbe-1.1.0-unsigned.ipa`.
 
 PHP is linked statically (no embedded framework): the Xcode target links
-`libphp.a` + its bundled dependency archives (`libcurl`, `libssl`/`libcrypto`,
+`libphp.a`, `libphp_extras.a` (MySQL/zip/exif/calendar/ftp/soap) and the
+bundled dependency archives (`libcurl`, `libssl`/`libcrypto`,
 `libsodium`, `libonig`, `libsqlite3`, `libzip`, `libxml2`, `libz`, `libiconv`,
-`libcharset`) and `PhpBridge.c`, which supplies empty stubs for the `nativephp`
+`libcharset`), plus `PhpBridge.c`, which supplies empty stubs for the `nativephp`
 extension's host callbacks (`NativePHPCall`/`NativePHPCan`/`NativeElement_*`/
-`NativeUI_*`) that `libphp.a` references but the probe never calls.
+`NativeUI_*`) that `libphp.a` references but the probe never calls, and hooks
+`php_register_internal_extensions_func` to add the extra module entries.
 
 Pushing a `v*` tag also creates a GitHub Release with the unsigned IPA and
 the build evidence reports (`build-evidence.txt`, `arch-checks.txt`,

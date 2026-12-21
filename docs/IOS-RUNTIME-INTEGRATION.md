@@ -182,10 +182,23 @@ iOS App Store 要求二进制扩展只能放在 `Frameworks/*.framework` 里。P
 - 来源：`NativePHP/php-bin-mobile` release 4.2.2 的 `ios-4.2.2-php8.3.38.zip`
   （sha256 `e56efde5…`），解出 `Include/` + `Libraries/iphoneos/*.a`，由
   `scripts/fetch_runtimes.sh` 放到 `ios/php/`（gitignore，不落仓）。
-- 静态链接：`libphp.a` + `libcurl` `libssl` `libcrypto` `libsodium` `libonig`
+- 静态链接：`libphp.a` + `libphp_extras.a` + `libcurl` `libssl` `libcrypto` `libsodium` `libonig`
   `libsqlite3` `libzip` `libxml2` `libz` `libiconv` `libcharset`，外加 `-lresolv`。
   Xcode 设置了 `LIBRARY_SEARCH_PATHS = $(SRCROOT)/php/Libraries/iphoneos` 与
   `HEADER_SEARCH_PATHS = $(SRCROOT)/php/Include/**`，C 标准 `gnu17`。
+- **额外扩展（NativePHP 载荷缺这些）**：`scripts/build_php_extras.py` 下载同版本
+  `php-8.3.38.tar.xz`（sha256 `c66ae4a6…`），用 iOS SDK 交叉编译
+  `mysqlnd` / `mysqli` / `pdo_mysql` / `zip` / `exif` / `calendar` / `ftp` / `soap`
+  成 `libphp_extras.a`（ZTS + `ZEND_ENABLE_STATIC_TSRMLS_CACHE=1` 与 `libphp.a` ABI 对齐；
+  定义 `MYSQLND_SSL_SUPPORTED`/`MYSQLND_HAVE_SSL`/`MYSQLND_COMPRESSION_ENABLED`/
+  `PDO_USE_MYSQLND`/`HAVE_ZIP` 等，include 路径加 `php-src 根` 与 `ext/pcre`）。
+  `PhpBridge.c` 覆盖 `php_register_internal_extensions_func`：先调内置
+  `php_register_internal_extensions()`，再 `php_register_extensions()` 把 8 个模块
+  入口注册进 module_registry，依赖排序 / MINIT / RINIT 全走 PHP 原生流程。
+- 默认启用（php.ini）：mysqlnd/mysqli/pdo_mysql、sqlite3/pdo_sqlite、zip、exif、
+  calendar、ftp、soap、curl、openssl、mbstring、dom/simplexml/xmlreader/xmlwriter、
+  zlib、sodium、iconv 全部可用；opcache 编译在 `libphp.a` 内（NativePHP 的 main.c
+  把 `zend_extension_entry` 静态注册，`opcache.enable=1`，JIT 在 iOS 不可用故关闭）。
 - `libphp.a` 是 **ZTS=1** 构建 → `php_embed_init` 与之后所有调用必须同线程
   （`ios/Runner/PhpBridge.c` 起专用 pthread，`dispatch_semaphore` 串行化）。
   输出用 `php_embed_module.ub_write` 回调捕获到内存缓冲，运行结束写 `Documents/php-probe.out`；
@@ -193,13 +206,15 @@ iOS App Store 要求二进制扩展只能放在 `Frameworks/*.framework` 里。P
 - `libphp.a` 内编入 `nativephp` 扩展，引用 `NativePHPCall`/`NativePHPCan`/
   `NativeElement_*`/`NativeUI_*` 宿主符号 — 探针不跑它们，`PhpBridge.c` 提供空桩。
 - 每次 `runPhpProbe` 写 `Documents/php-probe.ini`（memory_limit、sys_temp_dir、
-  session.save_path、upload_tmp_dir 指到沙盒）并以 `PHPRC` 传入；`chdir(Documents)` 供
-  脚本相对路径落盘。
+  session.save_path、upload_tmp_dir 指到沙盒，并显式启用 mysqli/pdo_mysql/mysqlnd、
+  sqlite3、zip、exif、calendar、ftp、soap、opcache 等全部扩展）并以 `PHPRC` 传入；
+  `chdir(Documents)` 供脚本相对路径落盘。
 - OpenSSL 3 的 `openssl_pkey_new()` 需要配置文件（iOS 无系统 `openssl.cnf`）；探针在
   `Documents/openssl-probe.cnf` 写最小 `[req]` 配置并 `setenv("OPENSSL_CONF", ...)`。
-- 探针 `probe.php` 覆盖 19 项：extensions/JSON/PCRE/mbstring(GBK 往返)/openssl(AES+RSA)/
-  curl(curl_version 离线)/zlib/dom+libxml/simplexml+xmlreader/sqlite3/pdo_sqlite/sodium/
-  iconv+base64/file/ini_set，末尾 `PROBE_PHP_RESULT: PASS|FAIL`。
+- 探针 `probe.php` 覆盖：extensions 清单（含 mysqlnd/mysqli/pdo_mysql/zip/exif/calendar/
+  ftp/soap）/JSON/PCRE/mbstring(GBK 往返)/openssl(AES+RSA)/curl(zlib)/dom+libxml/
+  simplexml+xmlreader/sqlite3/pdo_sqlite/mysql drivers/zip roundtrip/exif+calendar/
+  ftp+soap/sodium/iconv+base64/file/opcache，末尾 `PROBE_PHP_RESULT: PASS|FAIL`。
 
 ## 9. GitHub Actions workflow（.github/workflows/build-ios.yml）
 
