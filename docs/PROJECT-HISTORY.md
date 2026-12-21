@@ -1,7 +1,7 @@
 # 项目来龙去脉
 
 > 仓库：https://github.com/hjdhnx/ios-runtime-probe
-> 状态：v1.2.0 已发布（2026-12-21，三运行时 Node 24 + CPython 3.12 + PHP 8.3.38，PHP 含 MySQL/zip/exif/calendar/ftp/soap 扩展并默认启用）；真机 PHP 探针待用户验收
+> 状态：v1.2.0 已发布（2026-12-21，三运行时 Node 24 + CPython 3.12 + PHP 8.3.38，PHP 含 MySQL/zip/exif/calendar/ftp/soap 扩展并默认启用）；真机 PHP 探针实测 PASS（用户确认 MySQL 等日志正常）
 
 ## 1. 起因与目标
 
