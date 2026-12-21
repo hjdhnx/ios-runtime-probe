@@ -46,8 +46,13 @@ jobs:
       - name: Flutter analyze
         run: flutter analyze --no-pub
 
-      - name: Fetch pinned iOS runtimes (Node 24 + CPython 3.12)
+      - name: Fetch pinned iOS runtimes (Node 24 + CPython 3.12 + PHP 8.3)
         run: bash scripts/fetch_runtimes.sh
+
+      - name: Build PHP extra extensions (mysqlnd/mysqli/pdo_mysql/zip/exif/calendar/ftp/soap)
+        run: |
+          python3 scripts/build_php_extras.py build
+          python3 scripts/build_php_extras.py verify
 
       - name: Build libiconv / libxml2 / libxslt (arm64 iphoneos)
         run: bash scripts/ios_libs_build.sh

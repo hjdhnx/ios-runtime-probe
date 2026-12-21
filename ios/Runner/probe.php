@@ -33,7 +33,8 @@ $requiredExtensions = [
     'dom', 'simplexml', 'xml', 'xmlreader', 'xmlwriter',
     'sqlite3', 'pdo_sqlite', 'sodium', 'iconv', 'hash',
     'filter', 'session', 'ctype', 'tokenizer', 'fileinfo',
-    'posix', 'sockets', 'bcmath',
+    'posix', 'sockets', 'bcmath', 'phar', 'reflection',
+    'mysqlnd', 'mysqli', 'pdo_mysql', 'zip', 'exif', 'calendar', 'ftp', 'soap',
 ];
 
 check('extensions loaded', function () use ($requiredExtensions) {
@@ -206,6 +207,95 @@ check('pdo_sqlite in-memory', function () {
     $v = $pdo->query('SELECT v FROM t')->fetchColumn();
     if ($v !== 'ok') {
         throw new RuntimeException('pdo mismatch');
+    }
+    return 'ok';
+});
+
+check('mysql drivers', function () {
+    if (!function_exists('mysqli_init')) {
+        throw new RuntimeException('mysqli_init missing');
+    }
+    $drivers = PDO::getAvailableDrivers();
+    if (!in_array('mysql', $drivers, true)) {
+        throw new RuntimeException('pdo mysql driver missing: ' . implode(',', $drivers));
+    }
+    // Reachability probe only: the sandbox has no MySQL server, so a real
+    // connection attempt must fail with a network error rather than crash or
+    // report the driver missing. 127.0.0.1:1 is closed -> connect errno set.
+    $mode = mysqli_report(MYSQLI_REPORT_OFF);
+    $errno = 0;
+    try {
+        $link = mysqli_init();
+        if (!$link) {
+            throw new RuntimeException('mysqli_init returned false');
+        }
+        if (!@$link->real_connect('127.0.0.1', 'u', 'p', '', 1)) {
+            $errno = mysqli_connect_errno();
+            if ($errno === 0) {
+                throw new RuntimeException('failed connect without errno');
+            }
+        }
+    } finally {
+        mysqli_report($mode);
+    }
+    return 'mysqlnd=' . (extension_loaded('mysqlnd') ? 'yes' : 'no')
+        . ' pdo_drivers=' . implode(',', $drivers) . ' connect_errno=' . $errno;
+});
+
+check('zip roundtrip', function () {
+    if (!class_exists('ZipArchive')) {
+        throw new RuntimeException('ZipArchive missing');
+    }
+    $path = getcwd() . '/php-probe-' . getmypid() . '.zip';
+    @unlink($path);
+    $zip = new ZipArchive();
+    if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+        throw new RuntimeException('open failed');
+    }
+    $zip->addFromString('a.txt', 'hello-zip');
+    $zip->close();
+    $zip2 = new ZipArchive();
+    if ($zip2->open($path) !== true) {
+        throw new RuntimeException('reopen failed');
+    }
+    $got = $zip2->getFromName('a.txt');
+    $zip2->close();
+    @unlink($path);
+    if ($got !== 'hello-zip') {
+        throw new RuntimeException('zip content mismatch: ' . var_export($got, true));
+    }
+    return 'libzip ' . (function_exists('zip_libzip_version') ? zip_libzip_version() : '?');
+});
+
+check('exif + calendar', function () {
+    if (!function_exists('exif_imagetype') || !function_exists('exif_read_data')) {
+        throw new RuntimeException('exif functions missing');
+    }
+    // Minimal 1x1 GIF header for exif_imagetype.
+    $gif = 'GIF89a' . "\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;";
+    $path = getcwd() . '/php-probe-' . getmypid() . '.gif';
+    file_put_contents($path, $gif);
+    $type = @exif_imagetype($path);
+    @unlink($path);
+    if ($type !== IMAGETYPE_GIF) {
+        throw new RuntimeException('exif_imagetype mismatch: ' . var_export($type, true));
+    }
+    if (!function_exists('easter_date') || !function_exists('cal_days_in_month')) {
+        throw new RuntimeException('calendar functions missing');
+    }
+    $days = cal_days_in_month(CAL_GREGORIAN, 2, 2024);
+    if ($days !== 29) {
+        throw new RuntimeException('cal_days_in_month mismatch: ' . $days);
+    }
+    return 'ok';
+});
+
+check('ftp + soap', function () {
+    if (!function_exists('ftp_connect') || !function_exists('ftp_ssl_connect')) {
+        throw new RuntimeException('ftp functions missing');
+    }
+    if (!class_exists('SoapClient') || !class_exists('SoapServer')) {
+        throw new RuntimeException('soap classes missing');
     }
     return 'ok';
 });

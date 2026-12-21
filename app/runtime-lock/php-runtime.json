@@ -13,7 +13,10 @@
     "url": "https://github.com/fogtape/nodejs-mobile/releases/download/v24.22.1-0/nodejs-mobile-ios-lite-24.22.1-0.zip",
     "sha256": "d973f3c6b836834d3a6dbd6b0462aaebf7bb7e914661f38ff937bf1f84fc35ad",
     "flavor": "lite",
-    "slices": ["ios-arm64", "ios-arm64-simulator"],
+    "slices": [
+      "ios-arm64",
+      "ios-arm64-simulator"
+    ],
     "license": "MIT"
   },
   "python": {
@@ -23,7 +26,10 @@
     "support_url": "https://github.com/beeware/Python-Apple-support/releases/download/3.12-b14/Python-3.12-iOS-support.b14.tar.gz",
     "support_sha256": "60eea051ebccdca4fd87121ac61e901fcb1fdfca4220b74f8b743e57afe82d8c",
     "min_ios": "15.0",
-    "slices": ["ios-arm64", "ios-arm64_x86_64-simulator"],
+    "slices": [
+      "ios-arm64",
+      "ios-arm64_x86_64-simulator"
+    ],
     "license": "PSF-2.0"
   },
   "php": {
@@ -33,21 +39,79 @@
     "url": "https://bin.nativephp.com/main/8.3/ios/ios-4.2.2-php8.3.38.zip",
     "sha256": "e56efde59cf81d78f115d89eceabb29eb54ee984793a0890acc04efb2a0f89d1",
     "size": 32911709,
-    "slices": ["ios-arm64 (Libraries/iphoneos)"],
+    "slices": [
+      "ios-arm64 (Libraries/iphoneos)"
+    ],
     "min_ios": "15.0",
     "static_libs": [
-      "libphp.a", "libcurl.a", "libssl.a", "libcrypto.a", "libsodium.a",
-      "libonig.a", "libsqlite3.a", "libzip.a", "libxml2.a", "libz.a",
-      "libiconv.a", "libcharset.a"
+      "libphp.a",
+      "libcurl.a",
+      "libssl.a",
+      "libcrypto.a",
+      "libsodium.a",
+      "libonig.a",
+      "libsqlite3.a",
+      "libzip.a",
+      "libxml2.a",
+      "libz.a",
+      "libiconv.a",
+      "libcharset.a"
     ],
     "extensions": [
-      "json", "pcre", "mbstring", "openssl", "curl", "zlib",
-      "dom", "simplexml", "xml", "xmlreader", "xmlwriter",
-      "sqlite3", "pdo_sqlite", "sodium", "iconv", "hash",
-      "filter", "session", "ctype", "tokenizer", "fileinfo",
-      "posix", "sockets", "bcmath", "phar", "random", "reflection"
+      "json",
+      "pcre",
+      "mbstring",
+      "openssl",
+      "curl",
+      "zlib",
+      "dom",
+      "simplexml",
+      "xml",
+      "xmlreader",
+      "xmlwriter",
+      "sqlite3",
+      "pdo_sqlite",
+      "sodium",
+      "iconv",
+      "hash",
+      "filter",
+      "session",
+      "ctype",
+      "tokenizer",
+      "fileinfo",
+      "posix",
+      "sockets",
+      "bcmath",
+      "phar",
+      "random",
+      "reflection",
+      "mysqlnd",
+      "mysqli",
+      "pdo_mysql",
+      "zip",
+      "exif",
+      "calendar",
+      "ftp",
+      "soap"
     ],
     "note": "libphp.a bundles the nativephp extension whose function table references host symbols NativePHPCall/NativePHPCan/NativeElement_*/NativeUI_*; PhpBridge.c supplies empty stubs. ZTS=1: php_embed_init and every PHP call share one dedicated pthread.",
-    "license": "PHP License 3.01 (+ OpenSSL Apache-2.0, curl MIT, SQLite public domain, libxml2 MIT, oniguruma BSD, sodium ISC, zlib, libzip BSD, libiconv LGPL)"
+    "license": "PHP License 3.01 (+ OpenSSL Apache-2.0, curl MIT, SQLite public domain, libxml2 MIT, oniguruma BSD, sodium ISC, zlib, libzip BSD, libiconv LGPL)",
+    "extra_build": {
+      "script": "scripts/build_php_extras.py",
+      "php_source": "php-8.3.38.tar.xz",
+      "php_source_sha256": "c66ae4a604629c44af9a702a60961053cbc989c3b1796c5d8f525a5a8f0ea415",
+      "archive": "ios/php/Libraries/iphoneos/libphp_extras.a",
+      "modules": [
+        "mysqlnd",
+        "mysqli",
+        "pdo_mysql",
+        "zip",
+        "exif",
+        "calendar",
+        "ftp",
+        "soap"
+      ],
+      "note": "NativePHP 4.2.2 payload lacks these extensions; compiled from matching php-src with ZTS + ZEND_ENABLE_STATIC_TSRMLS_CACHE and registered via php_register_internal_extensions_func hook in PhpBridge.c"
+    }
   }
 }

@@ -438,11 +438,10 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
         shutil.rmtree(site_packages)
     site_packages.mkdir()
 
-    # 2b) prune stdlib/third-party development & test payloads. These are never
-    # imported by runtime code and account for >10MB of the IPA:
+    # 2b) prune stdlib development & test payloads. These are never imported
+    # by runtime code and account for >10MB of the IPA:
     #   - stdlib test suite, IDLE, bundled pip wheel (ensurepip), Tk, 2to3,
     #     pydoc topic data, turtle demo
-    #   - pycryptodome self-tests, lxml Cython sources/headers
     #   - CPython test-only extension modules (also checked in verify)
     PRUNE_STDLIB = [
         "test", "idlelib", "ensurepip", "tkinter", "lib2to3",
@@ -453,20 +452,6 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
         if d.exists():
             shutil.rmtree(d)
             print(f"pruned stdlib/{name}")
-    crypto_selftest = site_packages / "Crypto" / "SelfTest"
-    if crypto_selftest.exists():
-        shutil.rmtree(crypto_selftest)
-        print("pruned site-packages/Crypto/SelfTest")
-    lxml_includes = site_packages / "lxml" / "includes"
-    if lxml_includes.exists():
-        shutil.rmtree(lxml_includes)
-        print("pruned site-packages/lxml/includes")
-    for pattern in ("*.pyx", "*.pxi", "*.pxd"):
-        for f in (site_packages / "lxml").rglob(pattern):
-            f.unlink()
-    for pattern in ("*.h", "*.c"):
-        for f in (site_packages / "lxml").rglob(pattern):
-            f.unlink()
     TEST_EXTENSIONS = {
         "_testbuffer", "_testcapi", "_testclinic", "_testimportmultiple",
         "_testinternalcapi", "_testmultiphase", "_testsinglephase",
@@ -500,6 +485,25 @@ def cmd_assemble(lock: dict, app_arg: str) -> None:
             raise SystemExit(f"missing built wheel for {native['name']} (run build-wheels)")
         unpack_wheel(wheels[0], site_packages)
         print(f"installed native wheel: {wheels[0].name}")
+
+    # 4b) prune third-party test/source payloads AFTER wheels are unpacked
+    # (pruning before unpacking is a no-op because the files do not exist yet).
+    crypto_selftest = site_packages / "Crypto" / "SelfTest"
+    if crypto_selftest.exists():
+        shutil.rmtree(crypto_selftest)
+        print("pruned site-packages/Crypto/SelfTest")
+    lxml_includes = site_packages / "lxml" / "includes"
+    if lxml_includes.exists():
+        shutil.rmtree(lxml_includes)
+        print("pruned site-packages/lxml/includes")
+    for pattern in ("*.pyx", "*.pxi", "*.pxd", "*.h", "*.c"):
+        for f in (site_packages / "lxml").rglob(pattern):
+            f.unlink()
+    for d in site_packages.rglob("tests"):
+        # e.g. certifi/tests (not a runtime module)
+        if d.is_dir() and d.parent.name in ("certifi",):
+            shutil.rmtree(d)
+            print(f"pruned site-packages/{d.relative_to(site_packages)}")
 
     # 5) convert every .so into a Frameworks/<module>.framework + .fwork marker
     n_stdlib = process_so_tree(app, py_lib / "lib-dynload")
@@ -569,7 +573,7 @@ def cmd_verify(lock: dict, app_arg: str) -> None:
 
     # Probe scripts and the embedded runtimes' dynamic libraries must be in
     # the bundle root so `Bundle.main.path(forResource:)` finds them.
-    for name in ["probe.py", "probe.js"]:
+    for name in ["probe.py", "probe.js", "probe.php"]:
         if not (app / name).is_file():
             errors.append(f"missing bundle resource {name}")
 

@@ -71,6 +71,44 @@ void NativeElement_UnregisterRegion(void) {}
 int NativeUI_RegisterRegion(void) { return 0; }
 void NativeUI_UnregisterRegion(void) {}
 
+#pragma mark - Extra extensions (libphp_extras.a)
+
+// The NativePHP libphp.a only carries PHP's default extension set (curl,
+// openssl, mbstring, dom, sqlite3, ...). scripts/build_php_extras.py compiles
+// the database/archive/etc. extensions into libphp_extras.a; hook
+// php_register_internal_extensions_func (a global function pointer invoked by
+// php_module_startup) so they land in the module registry alongside the
+// built-ins and go through the normal dependency sort + MINIT/RINIT pipeline.
+
+extern zend_module_entry mysqlnd_module_entry;
+extern zend_module_entry mysqli_module_entry;
+extern zend_module_entry pdo_mysql_module_entry;
+extern zend_module_entry zip_module_entry;
+extern zend_module_entry exif_module_entry;
+extern zend_module_entry calendar_module_entry;
+extern zend_module_entry php_ftp_module_entry;
+extern zend_module_entry soap_module_entry;
+
+static int php_register_builtin_and_extras(void) {
+  if (php_register_internal_extensions() == FAILURE) {
+    return FAILURE;
+  }
+  static zend_module_entry * const extras[] = {
+      &mysqlnd_module_entry,
+      &mysqli_module_entry,
+      &pdo_mysql_module_entry,
+      &zip_module_entry,
+      &exif_module_entry,
+      &calendar_module_entry,
+      &php_ftp_module_entry,
+      &soap_module_entry,
+  };
+  if (php_register_extensions(extras, (int)(sizeof(extras) / sizeof(extras[0]))) != SUCCESS) {
+    return FAILURE;
+  }
+  return SUCCESS;
+}
+
 #pragma mark - Dedicated PHP pthread
 
 static pthread_mutex_t g_run_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -98,6 +136,10 @@ static void *php_thread_main(void *arg) {
   php_embed_module.php_ini_ignore = 0;
   php_embed_module.php_ini_ignore_cwd = 1;
   php_embed_module.phpinfo_as_text = 1;
+
+  // Append the extra extensions (MySQL, zip, exif, calendar, ftp, soap) to
+  // the built-in registration list; php_module_startup calls this pointer.
+  php_register_internal_extensions_func = php_register_builtin_and_extras;
 
   if (php_embed_init(0, NULL) != SUCCESS) {
     g_init_state = -1;

@@ -435,6 +435,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lphp_extras",
 					"-lphp",
 					"-lcurl",
 					"-lssl",
@@ -642,6 +643,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lphp_extras",
 					"-lphp",
 					"-lcurl",
 					"-lssl",
@@ -690,6 +692,7 @@
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lphp_extras",
 					"-lphp",
 					"-lcurl",
 					"-lssl",
