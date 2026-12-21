@@ -44,7 +44,7 @@ OUT_A = OUT_DIR / "libphp_extras.a"
 PHP_VERSION = "8.3.38"
 PHP_URL = f"https://www.php.net/distributions/php-{PHP_VERSION}.tar.xz"
 PHP_TAR = CACHE / f"php-{PHP_VERSION}.tar.xz"
-PHP_SHA = "c66ae4a6a604629c44af9a702a60961053cbc989c3b1796c5d8f525a5a8f0ea415"
+PHP_SHA = "c66ae4a604629c44af9a702a60961053cbc989c3b1796c5d8f525a5a8f0ea415"
 
 MIN_IOS = "15.0"
 
