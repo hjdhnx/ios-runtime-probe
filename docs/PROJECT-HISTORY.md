@@ -108,6 +108,9 @@
 | v1.0.1 | `v1.0.1` | `fe840ca` | 40,991,224 | `1be70bbeba7ab7e95517ce0a71dc2f44d69a9dcfca0ffa66133a25f0683be429` | 体积优化版（-36%），Node lite |
 | v1.1.0 | `v1.1.0` | `9f4d309` | 48,255,101 | `ed76e291f573741f21dac3df0339c50bcad870f47e01a0da9b3aab4abbdfe758` | 第 3 个原生运行时 PHP 8.3.38（含 curl/openssl/zlib/mbstring/dom/sqlite3/sodium 等 27 个扩展） |
 | v1.2.0 | `v1.2.0` | `45d372c` | 47,146,387 | `bc4fd9eeef2403d879e9183c80f00cc3e776ff4d632f20f8e19707129c373e57` | MySQL(mysqlnd/mysqli/pdo_mysql)+zip/exif/calendar/ftp/soap 交叉编入 + 全部默认启用 + Python 裁剪修复 + strip Runner/fat 框架（IPA -1.1MB） |
+| v1.2.1 | `v1.2.1`（待打） | — | — | — | 发布可复用载荷 `IosPhpRuntime-8.3.38-arm64.tar.gz`（12.8MB，sha256 `4acc7a1a69f34d8d59fddd12eae147a9afff3927dab0ade9a65774fe2ff0e16b`）+ 移植手册 docs/DSPLAYER-PORTING.md；IPA 与 v1.2.0 同源 |
 
-资产（Release 每版 4 个）：`IosRuntimeProbe-<ver>-unsigned.ipa`、`build-evidence.txt`、
-`arch-checks.txt`、`frameworks.txt`。
+资产（Release 每版 6 个）：`IosRuntimeProbe-<ver>-unsigned.ipa`、
+`IosPhpRuntime-8.3.38-arm64.tar.gz` + `.sha256`、`build-evidence.txt`、
+`arch-checks.txt`、`frameworks.txt`。载荷包给其它 iOS 工程（DsPlayerOpen）直接拿，
+见 [DSPLAYER-PORTING.md](DSPLAYER-PORTING.md)。
