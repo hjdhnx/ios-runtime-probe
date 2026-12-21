@@ -204,6 +204,8 @@ def include_dirs(src: Path) -> list[str]:
     add_tree(PHP_INCLUDE / "libxml2")
     # php-src root so `ext/mysqlnd/...` style includes resolve.
     dirs.append(str(src))
+    # ext/pcre so `#include "pcre2lib/pcre2.h"` (HAVE_BUNDLED_PCRE) resolves.
+    add_tree(src / "ext" / "pcre")
     add_tree(src / "ext" / "mysqlnd")
     add_tree(src / "ext" / "mysqli")
     add_tree(src / "ext" / "pdo_mysql")
