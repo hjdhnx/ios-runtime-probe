@@ -75,6 +75,9 @@ jobs:
       - name: Verify assembled Runner.app
         run: python3 scripts/build_python_runtime.py verify build/ios/iphoneos/Runner.app
 
+      - name: Package PHP runtime payload (headers + static libs incl. libphp_extras.a)
+        run: bash scripts/package_php_runtime.sh
+
       - name: Package unsigned IPA
         run: bash scripts/package_ipa.sh build/ios/iphoneos/Runner.app
 
@@ -106,6 +109,8 @@ jobs:
           path: |
             dist/*.ipa
             dist/*.ipa.sha256
+            dist/IosPhpRuntime-*.tar.gz
+            dist/IosPhpRuntime-*.tar.gz.sha256
             build/reports/*.txt
           retention-days: 14
 
@@ -118,6 +123,6 @@ jobs:
           IPA="$(ls dist/*.ipa | head -1)"
           gh release create "$TAG" \
             --title "iOS Runtime Probe $TAG (unsigned IPA)" \
-            --notes "Unsigned iOS probe app: embedded Node.js 24 (nodejs-mobile) + CPython 3.12 (Python-Apple-support) with pinned Python deps + PHP 8.3.38 (NativePHP static libs) with MySQL (mysqlnd/mysqli/pdo_mysql), SQLite (sqlite3/pdo_sqlite), zip, exif, calendar, ftp, soap, curl, openssl, mbstring, zlib, sodium enabled by default. Self-sign and install on device to run the probes." \
-            "$IPA" "build/reports/build-evidence.txt" "build/reports/arch-checks.txt" "build/reports/frameworks.txt" || \
-          gh release upload "$TAG" "$IPA" "build/reports/build-evidence.txt" "build/reports/arch-checks.txt" "build/reports/frameworks.txt" --clobber
+            --notes "Unsigned iOS probe app: embedded Node.js 24 (nodejs-mobile) + CPython 3.12 (Python-Apple-support) with pinned Python deps + PHP 8.3.38 (NativePHP static libs) with MySQL (mysqlnd/mysqli/pdo_mysql), SQLite (sqlite3/pdo_sqlite), zip, exif, calendar, ftp, soap, curl, openssl, mbstring, zlib, sodium enabled by default. Self-sign and install on device to run the probes. The IosPhpRuntime-8.3.38-arm64.tar.gz asset is the standalone PHP runtime payload (headers + static libs incl. libphp_extras.a) for other iOS Flutter projects (e.g. DsPlayerOpen) to integrate; see docs/DSPLAYER-PORTING.md." \
+            "$IPA" "build/reports/build-evidence.txt" "build/reports/arch-checks.txt" "build/reports/frameworks.txt" "dist/IosPhpRuntime-8.3.38-arm64.tar.gz" "dist/IosPhpRuntime-8.3.38-arm64.tar.gz.sha256" || \
+          gh release upload "$TAG" "$IPA" "build/reports/build-evidence.txt" "build/reports/arch-checks.txt" "build/reports/frameworks.txt" "dist/IosPhpRuntime-8.3.38-arm64.tar.gz" "dist/IosPhpRuntime-8.3.38-arm64.tar.gz.sha256" --clobber

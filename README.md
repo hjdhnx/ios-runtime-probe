@@ -66,9 +66,31 @@ extension's host callbacks (`NativePHPCall`/`NativePHPCan`/`NativeElement_*`/
 `NativeUI_*`) that `libphp.a` references but the probe never calls, and hooks
 `php_register_internal_extensions_func` to add the extra module entries.
 
-Pushing a `v*` tag also creates a GitHub Release with the unsigned IPA and
-the build evidence reports (`build-evidence.txt`, `arch-checks.txt`,
-`frameworks.txt`).
+Pushing a `v*` tag also creates a GitHub Release with the unsigned IPA, the
+standalone PHP runtime payload (headers + static libs, for downstream
+projects), and the build evidence reports (`build-evidence.txt`,
+`arch-checks.txt`, `frameworks.txt`).
+
+## Where the compiled runtimes live (reuse by DsPlayerOpen etc.)
+
+Nothing compiled is committed (`.gitignore` excludes `ios/Python.xcframework`,
+`ios/NodeMobile.xcframework`, `ios/php/`, `build/`, `dist/`). The artifacts are
+produced by CI and published on GitHub Releases (every `v*` tag):
+
+| Artifact | What it is |
+|---|---|
+| `IosRuntimeProbe-<ver>-unsigned.ipa` | the probe app itself (Node 24 + CPython 3.12 + PHP 8.3.38) |
+| **`IosPhpRuntime-8.3.38-arm64.tar.gz`** (+ `.sha256`) | **compiled PHP runtime payload** for other iOS projects: `php/Include/` (headers), `php/Libraries/iphoneos/` (all static `.a` incl. `libphp_extras.a`), `MANIFEST.sha256`, `README.txt` |
+| `build-evidence.txt` / `arch-checks.txt` / `frameworks.txt` | toolchain/arch/hash evidence |
+
+To move the PHP runtime into DsPlayerOpen (or any Flutter iOS project), follow
+**[docs/DSPLAYER-PORTING.md](docs/DSPLAYER-PORTING.md)** — download that
+payload tarball, drop `PhpBridge.c/.h` + headers/libs, add the Xcode settings
+and linker flags listed there, wire one method channel, run `probe.php`.
+The Node/Python runtimes are wired the same way and are already documented in
+DsPlayer's `docs/IOS-NATIVE-RUNTIMES.md`; this repo holds their pinned sources,
+build scripts (`scripts/fetch_runtimes.sh`, `scripts/build_python_runtime.py`)
+and lock files.
 
 ## Outputs
 
@@ -77,6 +99,9 @@ On a successful run, the workflow uploads an artifact
 
 - `IosRuntimeProbe-1.2.0-unsigned.ipa` — **unsigned**; self-sign it (e.g.
   Sideloadly) to install on an iPhone.
+- `IosPhpRuntime-8.3.38-arm64.tar.gz` + `.sha256` — compiled PHP 8.3.38
+  runtime payload (headers + static libs incl. `libphp_extras.a` with
+  MySQL/zip/exif/calendar/ftp/soap) for downstream integration.
 - `build-evidence.txt` — toolchain versions, framework architecture info,
   SHA256 hashes.
 - `arch-checks.txt` — `lipo`/`otool` evidence that the embedded framework
@@ -93,14 +118,7 @@ name and a sample expression).
 
 ## 文档
 
+- [docs/DSPLAYER-PORTING.md](docs/DSPLAYER-PORTING.md) — **移植施工手册**（拿到编译产物 → 接入清单 → DsPlayer 特有适配 → 踩坑）
 - [docs/PROJECT-HISTORY.md](docs/PROJECT-HISTORY.md) — 需求、关键决策、CI 演进时间线、踩坑清单、版本记录
 - [docs/IOS-RUNTIME-INTEGRATION.md](docs/IOS-RUNTIME-INTEGRATION.md) — 构建管线原理（XCFramework、`.fwork`、交叉 venv、静态库、体积优化）
 - [docs/ADD-NEW-RUNTIME.md](docs/ADD-NEW-RUNTIME.md) — 新增 PHP 等原生运行时的适配清单
-
-## Pinned versions
-
-See `app/runtime-lock/python-requirements.lock` and
-`app/runtime-lock/node-runtime.json`. The local `jsonpath` wheel lives at
-`app/wheels/jsonpath-0.82.2-py3-none-any.whl` and is verified by
-`scripts/verify_jsonpath_wheel.py` (SHA256, metadata, internal path, import
-name and a sample expression).
