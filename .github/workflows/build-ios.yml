@@ -118,6 +118,6 @@ jobs:
           IPA="$(ls dist/*.ipa | head -1)"
           gh release create "$TAG" \
             --title "iOS Runtime Probe $TAG (unsigned IPA)" \
-            --notes "Unsigned iOS probe app: embedded Node.js 24 (nodejs-mobile) + CPython 3.12 (Python-Apple-support) with pinned Python deps. Self-sign and install on device to run the probes." \
+            --notes "Unsigned iOS probe app: embedded Node.js 24 (nodejs-mobile) + CPython 3.12 (Python-Apple-support) with pinned Python deps + PHP 8.3.38 (NativePHP static libs) with MySQL (mysqlnd/mysqli/pdo_mysql), SQLite (sqlite3/pdo_sqlite), zip, exif, calendar, ftp, soap, curl, openssl, mbstring, zlib, sodium enabled by default. Self-sign and install on device to run the probes." \
             "$IPA" "build/reports/build-evidence.txt" "build/reports/arch-checks.txt" "build/reports/frameworks.txt" || \
           gh release upload "$TAG" "$IPA" "build/reports/build-evidence.txt" "build/reports/arch-checks.txt" "build/reports/frameworks.txt" --clobber

@@ -55,7 +55,7 @@ required. `.github/workflows/build-ios.yml`:
    `Crypto/SelfTest`, lxml sources/headers, CPython test extensions) and runs
    `strip -x` on every embedded framework binary to trim local symbols.
 7. `scripts/package_ipa.sh` zips `Payload/Runner.app` into
-   `dist/IosRuntimeProbe-1.1.0-unsigned.ipa`.
+   `dist/IosRuntimeProbe-1.2.0-unsigned.ipa`.
 
 PHP is linked statically (no embedded framework): the Xcode target links
 `libphp.a`, `libphp_extras.a` (MySQL/zip/exif/calendar/ftp/soap) and the
@@ -75,7 +75,7 @@ the build evidence reports (`build-evidence.txt`, `arch-checks.txt`,
 On a successful run, the workflow uploads an artifact
 `ios-runtime-probe-unsigned-ipa` and (on tag builds) a Release containing:
 
-- `IosRuntimeProbe-1.1.0-unsigned.ipa` — **unsigned**; self-sign it (e.g.
+- `IosRuntimeProbe-1.2.0-unsigned.ipa` — **unsigned**; self-sign it (e.g.
   Sideloadly) to install on an iPhone.
 - `build-evidence.txt` — toolchain versions, framework architecture info,
   SHA256 hashes.

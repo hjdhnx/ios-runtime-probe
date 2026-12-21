@@ -1,7 +1,7 @@
 # 项目来龙去脉
 
 > 仓库：https://github.com/hjdhnx/ios-runtime-probe
-> 状态：v1.0.1 已发布（2026-12-18），真机探针实测双 PASS（用户截图确认）
+> 状态：v1.1.0 已发布（2026-12-21，三运行时 PHP 8.3.38 + Node 24 + CPython 3.12）；v1.2.0 待发布（PHP 补 MySQL/zip/exif/calendar/ftp/soap + 体积精简，详见 §3 末行）
 
 ## 1. 起因与目标
 
@@ -56,6 +56,7 @@
 | `fe840ca` | strip 只处理 Python/Node 扩展，跳过 Flutter.framework / App.framework（AOT 快照） | CI success |
 | **v1.0.1** | 发布：`IosRuntimeProbe-1.0.1-unsigned.ipa` **40,991,224 字节**，sha256 `1be70bbb…` | 用户真机验证继续 PASS |
 | 2026-12-21 | 第 3 个原生运行时 **PHP 8.3.38**（NativePHP/php-bin-mobile 4.2.2 的 iOS arm64 静态库，含 curl/openssl/zlib/mbstring/dom/sqlite3/sodium 等 27 个扩展）：`ios/Runner/PhpBridge.c`（专用 pthread + `php_embed_init` + `ub_write` 捕获 + nativephp 扩展宿主符号空桩）、`probe.php`（19 项检查）、UI 第三按钮「运行 PHP」、`app/runtime-lock/php-runtime.json`、升 1.1.0+3 | CI 构建真机验收待做 |
+| 2026-12-21 | **PHP 扩展补齐 + 体积精简**（v1.1.0 tag 发布后）：`scripts/build_php_extras.py` 从 PHP 8.3.38 源码交叉编译 `mysqlnd/mysqli/pdo_mysql/zip/exif/calendar/ftp/soap` 成 `libphp_extras.a`，`PhpBridge.c` 钩 `php_register_internal_extensions_func` 注册；php.ini 默认启用全部扩展（含 opcache）；修 `build_python_runtime.py` 裁剪顺序 bug（`Crypto/SelfTest`/lxml 源码原先在解包前删=白剪）；补剪 `unittest`/`venv` + `doctest/pydoc/pdb/turtle/cgitb`；`strip -x` 扩到 Runner 与 fat 框架（Python.framework 省 1.1MB） | IPA 48.26MB → **47.15MB**，Runner 23.36MB（+0.8MB 扩展）带完整 8 个新模块入口；升 1.2.0+4，CI success |
 
 其它一次性和过程性修复：
 
@@ -105,6 +106,8 @@
 |---|---|---|---:|---|---|
 | v1.0.0 | `v1.0.0` | `4985762` | 64,244,990 | `3c33d8d7edd996852edad7c056563d7bf174123c1ae57511068f920f0d3adac3` | 首版，Node full + 全量 Python |
 | v1.0.1 | `v1.0.1` | `fe840ca` | 40,991,224 | `1be70bbeba7ab7e95517ce0a71dc2f44d69a9dcfca0ffa66133a25f0683be429` | 体积优化版（-36%），Node lite |
+| v1.1.0 | `v1.1.0` | `9f4d309` | 48,255,101 | `ed76e291f573741f21dac3df0339c50bcad870f47e01a0da9b3aab4abbdfe758` | 第 3 个原生运行时 PHP 8.3.38（含 curl/openssl/zlib/mbstring/dom/sqlite3/sodium 等 27 个扩展） |
+| v1.2.0 | `v1.2.0`（待打） | `8603f89` | 47,146,377 | `0da7e16ed5ceec13b03dfb42adb0d9ac9de7561d2db920cd138e55fd196b1ca6` | MySQL(mysqlnd/mysqli/pdo_mysql)+zip/exif/calendar/ftp/soap 交叉编入 + 全部默认启用 + Python 裁剪修复 + strip Runner/fat 框架（IPA -1.1MB） |
 
 资产（Release 每版 4 个）：`IosRuntimeProbe-<ver>-unsigned.ipa`、`build-evidence.txt`、
 `arch-checks.txt`、`frameworks.txt`。
